@@ -98,7 +98,7 @@ body.tavle .test b{font-size:24px}
     <div>
       <a class="back" href="index.html">← ADR grunnkurs</a>
       <h1>ADR-<span>simulator</span></h1>
-      <p>Prøv selv hvorfor reglene er som de er: sikre kolliene på lasteplanet og se om de står ved full brems, i sving og ved rygging, og se hvordan væsken skvalper i en tank som ikke er fylt riktig.</p>
+      <p>Prøv selv hvorfor reglene er som de er: sikre kolliene på lasteplanet, se væsken skvalpe i tanken, se gassen samle seg i en lukket varebil, velg hvor du står ved en lekkasje, og se trykket stige i en gassflaske som blir varm.</p>
     </div>
     <button type="button" class="btn primary" id="btnTavle">Tavlemodus</button>
   </header>
@@ -106,6 +106,9 @@ body.tavle .test b{font-size:24px}
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" id="tab-last" aria-selected="true" aria-controls="p-last">Lastsikring (7.5.7.1)</button>
     <button class="tab" role="tab" id="tab-tank" aria-selected="false" aria-controls="p-tank">Tank og skvalp (4.3.2.2.4)</button>
+    <button class="tab" role="tab" id="tab-van" aria-selected="false" aria-controls="p-van">Gass i lukket varebil (CV36)</button>
+    <button class="tab" role="tab" id="tab-vind" aria-selected="false" aria-controls="p-vind">Lekkasje og vind</button>
+    <button class="tab" role="tab" id="tab-flaske" aria-selected="false" aria-controls="p-flaske">Gassflaske og varme</button>
   </div>
 
   <!-- ========== Lastsikring ========== -->
@@ -219,6 +222,131 @@ body.tavle .test b{font-size:24px}
       </ul>
     </div>
   </section>
+
+  <!-- ========== Gass i lukket varebil ========== -->
+  <section id="p-van" role="tabpanel" aria-labelledby="tab-van" hidden>
+    <div class="lay">
+      <div class="panel">
+        <div class="group">
+          <h2>Varebilen</h2>
+          <div class="row"><label for="vVol">Lasterommet</label><output id="o-vVol"></output></div>
+          <input type="range" id="vVol" min="3" max="15" step="0.5" value="6">
+          <label class="chk"><input type="checkbox" id="vVent"> Lasterommet er ventilert (åpninger i taket eller veggene)</label>
+          <label class="chk"><input type="checkbox" id="vSkille" checked> Tett skillevegg mellom lasterommet og førerhuset</label>
+        </div>
+        <div class="group">
+          <h2>Lekkasjen</h2>
+          <select id="vLekk">
+            <option value="2">Ventilen er ikke helt stengt (2 g/min)</option>
+            <option value="20" selected>Pakningen lekker (20 g/min)</option>
+            <option value="200">Slangen har løsnet (200 g/min)</option>
+          </select>
+        </div>
+        <div class="group">
+          <div class="row"><button class="btn primary" id="vStart">Start klokka</button><button class="btn" id="vNull">Nullstill</button></div>
+          <div class="row" style="margin-top:8px"><span>Tid</span><b id="vTid">0 min</b></div>
+        </div>
+      </div>
+      <div>
+        <canvas id="cvVan" height="300" aria-label="Varebil sett fra siden med gass som fyller lasterommet nedenfra"></canvas>
+        <div class="kv">
+          <div><span>Gass i lasterommet</span><b id="vKons">0 %</b><div class="bar" style="margin-top:4px"><i id="vBar"></i></div></div>
+          <div><span>Brannfarlig blanding etter</span><b id="vLel"></b></div>
+          <div><span>Førerhuset</span><b id="vFor"></b></div>
+        </div>
+        <p class="note" id="vanMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="panel forklar">
+      <h2>Slik henger det sammen <span class="utenfor">Eksplosjonsgrensen og gassmengden er ikke i boka</span></h2>
+      <p class="sitat">CV36: «Kolli skal fortrinnsvis transporteres i åpne eller ventilerte kjøretøy/vogner eller i åpne eller ventilerte containere. Hvis dette ikke er gjennomførbart og kolli transporteres i andre lukkede kjøretøy/vogner eller containere, skal gassutveksling mellom lasterommet og ADR: førerrommet/RID: rom som er tilgjengelig under transporten, forhindres, og dørene være merket med følgende tekst med minst 25 mm bokstavhøyde: ADVARSEL INGEN VENTILASJON ÅPNES FORSIKTIG»</p>
+      <ul>
+        <li><b>Hvorfor:</b> propan er tyngre enn luft og samler seg ved gulvet. I et lukket lasterom stiger mengden til den blir brannfarlig. Én gnist når du åpner døra eller slår på lyset, kan tenne den.</li>
+        <li><b>Skilleveggen:</b> uten tett skille kommer gassen inn i førerhuset. Da er det fare for kvelning og brann der du sitter.</li>
+        <li><b>Henger sammen med:</b> CV36 står i kolonne (18) for propan og de fleste gassene, og gjelder også innenfor 1000 poeng (1.1.3.6.2 unntar bare CV1). De skriftlige instruksjonene for 2.1: «Fare for brann», «Fare for eksplosjon» og «Fare for kvelning».</li>
+        <li>Nedre eksplosjonsgrense for propan er omtrent 2 volumprosent (sikkerhetsdatablad). Simulatoren regner med jevn blanding og jevn lekkasje, og er laget for undervisning.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== Lekkasje og vind ========== -->
+  <section id="p-vind" role="tabpanel" aria-labelledby="tab-vind" hidden>
+    <div class="lay">
+      <div class="panel">
+        <div class="group">
+          <h2>Lekkasjen</h2>
+          <select id="wStoff">
+            <option value="propan">Propan (2.1), tyngre enn luft</option>
+            <option value="bensin">Bensindamp (3), tyngre enn luft</option>
+            <option value="ammoniakk">Ammoniakk (2.3), lettere enn luft</option>
+          </select>
+        </div>
+        <div class="group">
+          <h2>Vinden</h2>
+          <div class="row"><label for="wRetning">Vinden blåser mot</label><output id="o-wRetning"></output></div>
+          <input type="range" id="wRetning" min="0" max="345" step="15" value="90">
+          <div class="row"><label for="wStyrke">Vindstyrke</label><output id="o-wStyrke"></output></div>
+          <input type="range" id="wStyrke" min="1" max="10" step="1" value="4">
+        </div>
+        <div class="group">
+          <h2>Du</h2>
+          <p class="note" style="margin-top:0">Trykk på kartet der du vil stå mens du venter på nødetatene.</p>
+        </div>
+      </div>
+      <div>
+        <canvas id="cvVind" height="340" aria-label="Kart sett ovenfra med bilen, gassen, grøfta og stedet du står"></canvas>
+        <p class="note" id="vindMsg" aria-live="polite">Trykk på kartet for å velge hvor du står.</p>
+      </div>
+    </div>
+    <div class="panel forklar">
+      <h2>Slik henger det sammen</h2>
+      <p class="sitat">De skriftlige instruksjonene: «Ikke gå i eller berør utlekkede stoffer og unngå å puste inn gass, røyk, støv og damp ved å oppholde deg i den retningen vinden blåser fra»</p>
+      <p class="sitat">Tilleggsveiledningen for fareseddel 2.1, 2.2, 2.3 og 3: «Unngå lavtliggende områder.»</p>
+      <ul>
+        <li><b>Vinden:</b> stå der vinden kommer fra, ikke der den blåser mot. Gassen følger vinden.</li>
+        <li><b>Lavtliggende områder:</b> propan og bensindamp er tyngre enn luft og renner ned i grøfter, kummer og kjellere, også mot vinden.</li>
+        <li><b>Giftig gass (2.3):</b> bruk fluktmasken og «Ta dekning». Ammoniakk er lettere enn luft, men kan likevel ligge lavt når den er kald.</li>
+        <li>Gassen i simulatoren er en forenklet modell laget for undervisning. Følg alltid rådene fra nødetatene.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== Gassflaske og varme ========== -->
+  <section id="p-flaske" role="tabpanel" aria-labelledby="tab-flaske" hidden>
+    <div class="lay">
+      <div class="panel">
+        <div class="group">
+          <h2>Propanflaske 11 kg</h2>
+          <div class="row"><label for="fTemp">Temperatur i flasken</label><output id="o-fTemp"></output></div>
+          <input type="range" id="fTemp" min="-20" max="90" step="1" value="20">
+          <div class="row" style="margin-top:8px;flex-wrap:wrap;gap:6px">
+            <button class="btn" data-temp="-10">Vinter</button><button class="btn" data-temp="20">Romtemperatur</button><button class="btn" data-temp="50">I sola i varebilen</button><button class="btn" data-temp="85">I en brann</button>
+          </div>
+          <label class="chk" style="margin-top:10px"><input type="checkbox" id="fOver"> Flasken er overfylt (fylt til mer enn fyllingsforholdet)</label>
+        </div>
+      </div>
+      <div>
+        <canvas id="cvFlaske" height="320" aria-label="Gassflaske med væske og trykkmåler"></canvas>
+        <div class="kv">
+          <div><span>Trykk i flasken (overtrykk)</span><b id="fTrykk"></b></div>
+          <div><span>Væsken fyller</span><b id="fVaeske"></b></div>
+          <div><span>Prøvetrykk for propan (P200)</span><b>23 bar</b></div>
+        </div>
+        <p class="note" id="flaskeMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="panel forklar">
+      <h2>Slik henger det sammen <span class="utenfor">Damptrykket og væsketettheten er ikke i boka</span></h2>
+      <p class="sitat">De skriftlige instruksjonene for gassene: «Beholdere kan eksplodere ved oppvarming.»</p>
+      <ul>
+        <li><b>Damptrykket:</b> i en propanflaske er det væske nederst og gass øverst. Trykket følger temperaturen, ikke hvor mye som er igjen: omtrent 7 bar ved 20 °C og omtrent 16 bar ved 50 °C.</li>
+        <li><b>Plass til utvidelse:</b> væsken utvider seg når den blir varm. Derfor gir tabellen i P200 (4.1.4.1) et fyllingsforhold på 0,43 kg per liter for UN 1978 propan, og et prøvetrykk på 23 bar. Blir flasken full av væske, stiger trykket svært raskt.</li>
+        <li><b>I sola:</b> la ikke gassflasker ligge i en varm, lukket varebil. Henger sammen med CV36 (ventilasjon) og CV9 og CV10 (stuing).</li>
+        <li><b>I en brann:</b> trykket stiger samtidig som stålet blir svakere. Ta dekning, og la brannvesenet kjøle flaskene. Mannskapet skal ikke slukke brann i lasterommet.</li>
+        <li>Tallene for damptrykk og væsketetthet er omtrentlige verdier for propan, og simulatoren er laget for undervisning.</li>
+      </ul>
+    </div>
+  </section>
 </div>
 
 <script>
@@ -230,7 +358,7 @@ const g = 9.81;
 const nb = (x, d = 0) => x.toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d });
 
 // ---------- Faner og tavlemodus ----------
-const faner = { last: $('p-last'), tank: $('p-tank') };
+const faner = { last: $('p-last'), tank: $('p-tank'), van: $('p-van'), vind: $('p-vind'), flaske: $('p-flaske') };
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
   const k = t.id.slice(4);
   document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
@@ -509,10 +637,224 @@ function tegnTank() {
   if (T.mål) { c.fillStyle = css('--bad'); c.font = '600 14px ' + css('--f-body'); c.fillText('Bremser ' + nb(+$('brems').value, 2) + ' g  →', x0, y0 - 10); }
 }
 
-function tegnAlt() { if (!faner.last.hidden) tegnLast(null, 0); if (!faner.tank.hidden) tegnTank(); }
+
+// =====================================================================
+// GASS I LUKKET VAREBIL (CV36)
+// =====================================================================
+// Propan lekker med jevn fart. Blandingen regnes som jevn i rommet (lasterom, og førerhus uten tett skille).
+// Ventilasjon bytter ut luften: omtrent 10 ganger i timen med åpninger, og nesten ingenting uten.
+const PROPAN_TETTHET = 1.9;   // kg/m³ som gass ved omtrent 15 °C
+const NEG = 2.0;              // nedre eksplosjonsgrense, volumprosent (omtrentlig, fra sikkerhetsdatablad)
+const V = { t: 0, kjører: null, siste: 0 };
+function vanOppsett() {
+  const rom = +$('vVol').value, forer = $('vSkille').checked ? 0 : 3, vol = rom + forer;
+  return { rom, forer, vol, q: +$('vLekk').value / 1000 / 60, k: $('vVent').checked ? 10 / 3600 : 0.05 / 3600 };
+}
+// Volumprosent gass etter t sekunder: dC/dt = q/(ρ·V) - k·C
+function vanKons(o, t) {
+  const kilde = o.q / PROPAN_TETTHET / o.vol;
+  return 100 * (o.k > 1e-6 ? kilde / o.k * (1 - Math.exp(-o.k * t)) : kilde * t);
+}
+function vanTidTilNeg(o) {
+  const kilde = o.q / PROPAN_TETTHET / o.vol, mål = NEG / 100;
+  if (kilde / o.k <= mål) return Infinity;
+  return -Math.log(1 - mål * o.k / kilde) / o.k;
+}
+const minTekst = s => (s === Infinity ? 'Nås ikke' : s < 60 ? 'Under 1 min' : s < 3600 ? Math.round(s / 60) + ' min' : nb(s / 3600, 1) + ' timer');
+function oppdaterVan() {
+  const o = vanOppsett(), c = vanKons(o, V.t), tn = vanTidTilNeg(o);
+  $('o-vVol').textContent = nb(+$('vVol').value, 1) + ' m³';
+  $('vTid').textContent = Math.floor(V.t / 60) + ' min';
+  $('vKons').textContent = nb(Math.min(c, 99), 2) + ' %';
+  $('vBar').style.width = Math.min(100, c / NEG * 100) + '%';
+  $('vBar').style.background = c >= NEG ? 'var(--bad)' : 'var(--accent)';
+  $('vLel').textContent = minTekst(tn);
+  $('vFor').innerHTML = o.forer ? '<span class="pill bad">Gass kommer inn</span>' : '<span class="pill">Tett skille</span>';
+  $('vanMsg').textContent = c >= NEG
+    ? 'Blandingen i lasterommet er brannfarlig. En gnist fra lys, mobil eller døra kan tenne den. Ikke åpne, ikke slå på noe, gå unna og varsle 110.'
+    : o.forer ? 'Uten tett skille kommer gassen inn i førerhuset, og det er fare for kvelning og brann der du sitter. CV36 krever at gassutveksling forhindres.'
+      : $('vVent').checked ? 'Med ventilasjon blir gassen luftet ut, og blandingen blir kanskje aldri brannfarlig.' : V.t ? 'Uten ventilasjon stiger gassmengden hele tiden. Propan er tyngre enn luft og samler seg ved gulvet.' : 'Uten ventilasjon stiger gassmengden hele tiden. Trykk «Start klokka».';
+  tegnVan();
+}
+['vVol', 'vVent', 'vSkille', 'vLekk'].forEach(id => $(id).addEventListener('input', oppdaterVan));
+function vanSteg(now) {
+  const dt = Math.min(0.1, (now - V.siste) / 1000); V.siste = now;
+  V.t += dt * 120;                                     // 2 minutter per sekund
+  oppdaterVan();
+  V.kjører = V.t < 4 * 3600 ? requestAnimationFrame(vanSteg) : null;
+  if (!V.kjører) $('vStart').textContent = 'Start klokka';
+}
+$('vStart').onclick = () => {
+  if (V.kjører) { cancelAnimationFrame(V.kjører); V.kjører = null; $('vStart').textContent = 'Fortsett'; return; }
+  V.siste = performance.now(); V.kjører = requestAnimationFrame(vanSteg); $('vStart').textContent = 'Pause';
+};
+$('vNull').onclick = () => { cancelAnimationFrame(V.kjører); V.kjører = null; V.t = 0; $('vStart').textContent = 'Start klokka'; oppdaterVan(); };
+function tegnVan() {
+  const { c, w, h } = klargjor($('cvVan')), o = vanOppsett(), kons = vanKons(o, V.t);
+  const sk = Math.min(w / 7, h / 3.1), bakke = h - 28, x0 = w * 0.12, L = 3.6 * sk, H = 1.7 * sk, y0 = bakke - 0.55 * sk - H;
+  c.fillStyle = css('--grid'); c.fillRect(0, bakke, w, h - bakke);
+  // Karosseri: lasterom til venstre, førerhus til høyre
+  c.fillStyle = css('--truck'); c.fillRect(x0, y0, L, H); c.beginPath(); c.moveTo(x0 + L, y0 + 0.2 * sk); c.lineTo(x0 + L + 0.9 * sk, y0 + 0.75 * sk); c.lineTo(x0 + L + 1.25 * sk, y0 + 0.85 * sk); c.lineTo(x0 + L + 1.25 * sk, y0 + H); c.lineTo(x0 + L, y0 + H); c.closePath(); c.fill();
+  c.fillStyle = css('--truck2'); c.beginPath(); c.moveTo(x0 + L + 0.1 * sk, y0 + 0.3 * sk); c.lineTo(x0 + L + 0.8 * sk, y0 + 0.78 * sk); c.lineTo(x0 + L + 0.1 * sk, y0 + 0.78 * sk); c.fill();
+  // Innsiden av lasterommet
+  const ix = x0 + 0.08 * sk, iy = y0 + 0.08 * sk, iw = L - 0.16 * sk, ih = H - 0.16 * sk;
+  c.fillStyle = css('--bg'); c.fillRect(ix, iy, iw, ih);
+  // Gassen samler seg nederst: lagtykkelse etter hvor nær den er den brannfarlige grensen, med en tynn sky over
+  const andel = Math.min(1, kons / NEG);
+  const lag = ih * Math.min(1, 0.08 + 0.92 * andel);
+  const grd = c.createLinearGradient(0, iy + ih - lag, 0, iy + ih);
+  const farge = kons >= NEG ? '192,53,43' : '212,149,0';
+  grd.addColorStop(0, `rgba(${farge},0)`); grd.addColorStop(1, `rgba(${farge},${0.15 + 0.55 * andel})`);
+  c.fillStyle = grd; c.fillRect(ix, iy + ih - lag, iw, lag);
+  if (o.forer) { c.fillStyle = `rgba(${farge},${0.1 + 0.35 * andel})`; c.fillRect(x0 + L, y0 + H - lag * 0.7, 1.2 * sk, lag * 0.7); }
+  // Flasker
+  for (let i = 0; i < 3; i++) { const fx = ix + 0.3 * sk + i * 0.42 * sk; c.fillStyle = css('--gas'); c.beginPath(); c.roundRect ? c.roundRect(fx, iy + ih - 0.62 * sk, 0.3 * sk, 0.62 * sk, 0.12 * sk) : c.rect(fx, iy + ih - 0.62 * sk, 0.3 * sk, 0.62 * sk); c.fill(); }
+  // Ventiler og skillevegg
+  if ($('vVent').checked) { c.fillStyle = css('--ok'); for (const vx of [ix + iw * 0.3, ix + iw * 0.7]) c.fillRect(vx, y0, 0.3 * sk, 0.08 * sk); }
+  c.fillStyle = o.forer ? css('--bad') : css('--ink'); c.fillRect(x0 + L - 0.04 * sk, y0 + (o.forer ? 0.9 * sk : 0.05 * sk), 0.08 * sk, o.forer ? H - 1.0 * sk : H - 0.1 * sk);
+  // Hjul
+  for (const hx of [x0 + 0.7 * sk, x0 + L + 0.6 * sk]) { c.fillStyle = css('--tire'); c.beginPath(); c.arc(hx, bakke - 0.38 * sk, 0.38 * sk, 0, 7); c.fill(); }
+  // Merking på døra
+  c.fillStyle = '#fff'; c.fillRect(ix + iw - 1.05 * sk, iy + 0.15 * sk, 0.95 * sk, 0.42 * sk);
+  c.fillStyle = '#000'; c.font = `700 ${Math.max(8, Math.round(0.1 * sk))}px ${css('--f-body')}`; c.textAlign = 'center';
+  ['ADVARSEL', 'INGEN VENTILASJON', 'ÅPNES FORSIKTIG'].forEach((t, k) => c.fillText(t, ix + iw - 0.575 * sk, iy + 0.28 * sk + k * 0.12 * sk));
+  c.textAlign = 'left';
+}
+
+// =====================================================================
+// LEKKASJE OG VIND
+// =====================================================================
+// Kartet er 100 × 60 meter. Bilen lekker midt på vegen. Gassen driver med vinden og sprer seg til sidene
+// (gaussisk sky). Tung gass renner i tillegg ned i grøfta langs vegen.
+const W = { du: null };
+const STOFF = { propan: { tung: true, navn: 'propan' }, bensin: { tung: true, navn: 'bensindamp' }, ammoniakk: { tung: false, navn: 'ammoniakk' } };
+const KART = { b: 100, h: 60, bil: [50, 30], grøft: 44 };   // grøfta går langs y = 44 m
+function vindRetning() { const a = +$('wRetning').value * Math.PI / 180; return [Math.sin(a), -Math.cos(a)]; }   // 0° = nord (opp)
+function gassVed(x, y) {
+  const [vx, vy] = vindRetning(), s = STOFF[$('wStoff').value], u = +$('wStyrke').value;
+  const dx = x - KART.bil[0], dy = y - KART.bil[1];
+  const ned = dx * vx + dy * vy, tvers = -dx * vy + dy * vx;
+  let k = Math.exp(-Math.hypot(dx, dy) / 6) * 0.9;                       // nær bilen er det gass uansett
+  if (ned > 0) { const bredde = 3 + ned * (0.35 - u * 0.02); k += Math.exp(-(tvers * tvers) / (2 * bredde * bredde)) * Math.exp(-ned / (25 + u * 6)); }
+  if (s.tung && Math.abs(y - KART.grøft) < 3 && Math.abs(x - KART.bil[0]) < 40) k += 0.7 * Math.exp(-Math.abs(x - KART.bil[0]) / 30);   // renner langs grøfta
+  return Math.min(1, k);
+}
+function oppdaterVind() {
+  const r = +$('wRetning').value, navn = ['nord', 'nordøst', 'øst', 'sørøst', 'sør', 'sørvest', 'vest', 'nordvest'][Math.round(r / 45) % 8];
+  $('o-wRetning').textContent = navn; $('o-wStyrke').textContent = +$('wStyrke').value + ' m/s';
+  vurderDu(); tegnVind();
+}
+['wStoff', 'wRetning', 'wStyrke'].forEach(id => $(id).addEventListener('input', oppdaterVind));
+function vurderDu() {
+  if (!W.du) { $('vindMsg').textContent = 'Trykk på kartet for å velge hvor du står.'; return; }
+  const [x, y] = W.du, k = gassVed(x, y), s = STOFF[$('wStoff').value], [vx, vy] = vindRetning();
+  const oppvind = (x - KART.bil[0]) * vx + (y - KART.bil[1]) * vy < 0, avstand = Math.round(Math.hypot(x - KART.bil[0], y - KART.bil[1]));
+  const iGrøft = Math.abs(y - KART.grøft) < 3;
+  $('vindMsg').textContent = k > 0.25
+    ? `Farlig: du står i ${s.navn}en, ${avstand} meter fra bilen. ${iGrøft && s.tung ? 'Tung gass renner ned i grøfta. «Unngå lavtliggende områder.»' : 'Gå dit vinden blåser fra.'}`
+    : iGrøft && s.tung ? 'Du står i grøfta. Tung gass kan renne hit, også mot vinden. «Unngå lavtliggende områder.»'
+      : !oppvind ? `Du står med vinden, ${avstand} meter unna. Gassen kan komme hit hvis vinden snur eller blir svakere. Gå dit vinden blåser fra.`
+        : `Bra: du står der vinden blåser fra, ${avstand} meter fra bilen, og ikke i et lavtliggende område.`;
+}
+$('cvVind').addEventListener('click', e => {
+  const r = $('cvVind').getBoundingClientRect(), sk = Math.min(r.width / KART.b, r.height / KART.h), ox = (r.width - KART.b * sk) / 2, oy = (r.height - KART.h * sk) / 2;
+  W.du = [(e.clientX - r.left - ox) / sk, (e.clientY - r.top - oy) / sk]; vurderDu(); tegnVind();
+});
+function tegnVind() {
+  const { c, w, h } = klargjor($('cvVind'));
+  const sk = Math.min(w / KART.b, h / KART.h), ox = (w - KART.b * sk) / 2, oy = (h - KART.h * sk) / 2, P = (x, y) => [ox + x * sk, oy + y * sk];
+  c.fillStyle = css('--grid'); c.fillRect(ox, oy, KART.b * sk, KART.h * sk);
+  // Gassen som rutenett
+  const steg = 1.5;
+  for (let x = 0; x < KART.b; x += steg) for (let y = 0; y < KART.h; y += steg) {
+    const k = gassVed(x + steg / 2, y + steg / 2); if (k < 0.04) continue;
+    c.fillStyle = `rgba(212,149,0,${Math.min(0.75, k * 0.8)})`; c.fillRect(...P(x, y), steg * sk + 0.5, steg * sk + 0.5);
+  }
+  // Veg og grøft
+  c.fillStyle = 'rgba(80,90,95,.35)'; c.fillRect(...P(0, 24), KART.b * sk, 12 * sk);
+  c.strokeStyle = css('--liquid'); c.lineWidth = 3; c.setLineDash([8, 6]); c.beginPath(); c.moveTo(...P(0, KART.grøft)); c.lineTo(...P(KART.b, KART.grøft)); c.stroke(); c.setLineDash([]);
+  c.fillStyle = css('--muted'); c.font = '12px ' + css('--f-body'); c.fillText('Grøft (lavtliggende)', ...P(2, KART.grøft + 4));
+  // Bilen
+  c.fillStyle = css('--truck'); c.fillRect(...P(44, 27.5), 12 * sk, 5 * sk); c.fillStyle = css('--bad'); c.beginPath(); c.arc(...P(50, 30), 1.2 * sk, 0, 7); c.fill();
+  // Vindpil
+  const [vx, vy] = vindRetning(), [ax, ay] = [ox + 40, oy + 40];
+  c.strokeStyle = css('--ink'); c.fillStyle = css('--ink'); c.lineWidth = 3;
+  c.beginPath(); c.moveTo(ax - vx * 22, ay - vy * 22); c.lineTo(ax + vx * 22, ay + vy * 22); c.stroke();
+  c.beginPath(); c.moveTo(ax + vx * 28, ay + vy * 28); c.lineTo(ax + vx * 16 - vy * 7, ay + vy * 16 + vx * 7); c.lineTo(ax + vx * 16 + vy * 7, ay + vy * 16 - vx * 7); c.fill();
+  c.font = '600 12px ' + css('--f-body'); c.fillText('Vind', ax - 14, ay + 42);
+  c.fillStyle = css('--muted'); c.font = '11px ' + css('--f-body'); c.fillText('N ↑', ox + KART.b * sk - 30, oy + 16);
+  // Du
+  if (W.du) {
+    const [px, py] = P(...W.du), farlig = gassVed(...W.du) > 0.25;
+    c.fillStyle = farlig ? css('--bad') : css('--ok'); c.beginPath(); c.arc(px, py, 9, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.font = '700 11px ' + css('--f-body'); c.textAlign = 'center'; c.fillText('Du', px, py + 4); c.textAlign = 'left';
+  }
+}
+
+// =====================================================================
+// GASSFLASKE OG VARME
+// =====================================================================
+// Omtrentlige verdier for propan: damptrykk (bar absolutt) og væsketetthet (kg/m³) ved temperatur (°C).
+const DAMP = [[-20, 2.4], [0, 4.7], [20, 8.4], [40, 13.7], [50, 17.1], [60, 21.2], [70, 25.8], [80, 31.4], [90, 37.6]];
+const TETT = [[-20, 554], [0, 528], [20, 500], [40, 468], [50, 449], [60, 430], [70, 405], [80, 378], [90, 345]];
+const interp = (tab, x) => { for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const [x0, y0] = tab[i - 1], [x1, y1] = tab[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return tab[tab.length - 1][1]; };
+const FLASKE = { kg: 11, liter: 11 / 0.43 };   // fyllingsforhold 0,43 kg/l i P200 for UN 1978
+function flaskeTilstand() {
+  const T = +$('fTemp').value, kg = $('fOver').checked ? 12.5 : FLASKE.kg;
+  const vaeske = kg / interp(TETT, T) * 1000;                   // liter væske
+  const andel = vaeske / FLASKE.liter;
+  let p = interp(DAMP, T) - 1;                                  // overtrykk
+  if (andel >= 1) {                                             // væskefull: trykket stiger svært raskt
+    let Tfull = -20; while (Tfull < 90 && kg / interp(TETT, Tfull) * 1000 < FLASKE.liter) Tfull += 0.5;
+    p = interp(DAMP, Tfull) - 1 + 7 * (T - Tfull);
+  }
+  return { T, andel: Math.min(1, andel), p, full: andel >= 1 };
+}
+function oppdaterFlaske() {
+  const f = flaskeTilstand();
+  $('o-fTemp').textContent = f.T + ' °C';
+  $('fTrykk').textContent = f.p > 40 ? 'Over 40 bar' : nb(Math.max(0, f.p), 1) + ' bar';
+  $('fVaeske').textContent = Math.round(f.andel * 100) + ' %';
+  $('flaskeMsg').textContent = f.p >= 23
+    ? `Trykket er over prøvetrykket på 23 bar. ${f.full ? 'Flasken er full av væske, og trykket stiger flere bar for hver grad.' : ''} Det er fare for at flasken sprekker. «Beholdere kan eksplodere ved oppvarming.» Ta dekning.`
+    : f.full ? 'Væsken fyller hele flasken. Nå er det ikke plass til mer utvidelse, og trykket stiger svært raskt når temperaturen øker.'
+      : f.T >= 40 ? 'Trykket øker med varmen. Væsken utvider seg, men det er fortsatt gassrom øverst. Hold flaskene unna varme.'
+        : 'Trykket følger temperaturen. Det er gassrom øverst i flasken, så væsken har plass til å utvide seg.';
+  tegnFlaske();
+}
+$('fTemp').addEventListener('input', oppdaterFlaske); $('fOver').addEventListener('input', oppdaterFlaske);
+document.querySelectorAll('[data-temp]').forEach(b => b.addEventListener('click', () => { $('fTemp').value = b.dataset.temp; oppdaterFlaske(); }));
+function tegnFlaske() {
+  const { c, w, h } = klargjor($('cvFlaske')), f = flaskeTilstand();
+  const fh = h * 0.78, fw = fh * 0.42, fx = w * 0.18, fy = h * 0.12;
+  // Flasken
+  c.fillStyle = css('--sheet'); c.strokeStyle = css('--ink'); c.lineWidth = 2;
+  c.beginPath(); c.roundRect ? c.roundRect(fx, fy, fw, fh, fw * 0.35) : c.rect(fx, fy, fw, fh); c.fill(); c.stroke();
+  c.save(); c.beginPath(); c.roundRect ? c.roundRect(fx, fy, fw, fh, fw * 0.35) : c.rect(fx, fy, fw, fh); c.clip();
+  const vy = fy + fh * (1 - f.andel);
+  c.fillStyle = f.full ? css('--bad') : css('--liquid'); c.globalAlpha = 0.75; c.fillRect(fx, vy, fw, fh); c.globalAlpha = 1;
+  c.restore();
+  c.fillStyle = css('--ink'); c.fillRect(fx + fw * 0.38, fy - h * 0.06, fw * 0.24, h * 0.06);
+  c.fillStyle = css('--muted'); c.font = '12px ' + css('--f-body'); c.fillText(f.full ? 'Full av væske' : 'Gass', fx + fw + 8, fy + 16); c.fillText('Væske', fx + fw + 8, Math.max(vy + 16, fy + 36));
+  // Trykkmåler
+  const mx = w * 0.68, my = h * 0.5, r = Math.min(w * 0.2, h * 0.38), maks = 40;
+  const vinkel = p => Math.PI * 0.75 + Math.min(maks, Math.max(0, p)) / maks * Math.PI * 1.5;
+  c.lineWidth = 10;
+  c.strokeStyle = css('--grid'); c.beginPath(); c.arc(mx, my, r, Math.PI * 0.75, Math.PI * 2.25); c.stroke();
+  c.strokeStyle = css('--bad'); c.beginPath(); c.arc(mx, my, r, vinkel(23), Math.PI * 2.25); c.stroke();
+  c.lineWidth = 1; c.fillStyle = css('--muted'); c.font = '11px ' + css('--f-body'); c.textAlign = 'center';
+  for (let p = 0; p <= maks; p += 10) { const a = vinkel(p); c.fillText(p, mx + Math.cos(a) * (r - 22), my + Math.sin(a) * (r - 22) + 4); }
+  c.fillText('23 bar prøvetrykk', mx + Math.cos(vinkel(23)) * (r + 26), my + Math.sin(vinkel(23)) * (r + 26));
+  c.strokeStyle = css('--ink'); c.lineWidth = 3; const a = vinkel(f.p);
+  c.beginPath(); c.moveTo(mx, my); c.lineTo(mx + Math.cos(a) * (r - 8), my + Math.sin(a) * (r - 8)); c.stroke();
+  c.fillStyle = css('--ink'); c.beginPath(); c.arc(mx, my, 6, 0, 7); c.fill();
+  c.font = '700 20px ' + css('--f-body'); c.fillText(f.p > 40 ? 'Over 40 bar' : nb(Math.max(0, f.p), 1) + ' bar', mx, my + r * 0.55); c.textAlign = 'left';
+}
+
+function tegnAlt() { if (!faner.last.hidden) tegnLast(null, 0); if (!faner.tank.hidden) tegnTank(); if (!faner.van.hidden) tegnVan(); if (!faner.vind.hidden) tegnVind(); if (!faner.flaske.hidden) tegnFlaske(); }
 window.addEventListener('resize', tegnAlt);
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tegnAlt);
-oppdaterLast(); oppdaterTank();
+oppdaterLast(); oppdaterTank(); oppdaterVan(); oppdaterVind(); oppdaterFlaske();
 })();
 </script>
 </body>
