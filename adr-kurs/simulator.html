@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ADR-simulator</title>
+<meta name="description" content="Lastsikring av kolli med farlig gods og skvalp i tankbil, med reglene i ADR 7.5.7.1 og 4.3.2.2.4.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* ADR-simulator: samme verkstedstil som Truckstabilitet. To simuleringer: lastsikring (7.5.7.1) og skvalp i tank (4.3.2.2.4). */
+:root{
+  --bg:#E8EBE9; --sheet:#F6F7F5; --ink:#17201D; --muted:#56625D; --line:#C7CFCB; --grid:#E3E7E4;
+  --accent:#D49500; --accent-soft:rgba(212,149,0,.18);
+  --ok:#1D7A4C; --warn:#B26600; --bad:#C0352B;
+  --truck:#3F5661; --truck2:#27343B; --bed:#8E6A42; --load:#C79A63; --drum:#2F6C9E; --ibc:#D8DCDD; --gas:#C0352B;
+  --liquid:#2F7FB8; --liquid2:#5AA4D6; --tire:#1A1F21;
+  --f-display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1312; --sheet:#161B1A; --ink:#E3E8E5; --muted:#95A19C; --line:#2A3230; --grid:#1D2422;
+    --accent:#F0B21A; --accent-soft:rgba(240,178,26,.16); --ok:#4CC38A; --warn:#F0A030; --bad:#FF6B5E;
+    --truck:#5C7885; --truck2:#3B4B53; --bed:#98724A; --load:#C99A62; --drum:#4F8FC4; --ibc:#9AA4A8; --liquid:#3D8FCC; --liquid2:#6BB4E4; --tire:#3A4246;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1312; --sheet:#161B1A; --ink:#E3E8E5; --muted:#95A19C; --line:#2A3230; --grid:#1D2422;
+  --accent:#F0B21A; --accent-soft:rgba(240,178,26,.16); --ok:#4CC38A; --warn:#F0A030; --bad:#FF6B5E;
+  --truck:#5C7885; --truck2:#3B4B53; --bed:#98724A; --load:#C99A62; --drum:#4F8FC4; --ibc:#9AA4A8; --liquid:#3D8FCC; --liquid2:#6BB4E4; --tire:#3A4246;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14.5px;line-height:1.5;
+  padding:calc(20px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(40px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
+.back{display:inline-block;font-size:14px;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px;margin-bottom:6px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(32px,5vw,46px);letter-spacing:.01em;margin:0;text-transform:uppercase;line-height:1}
+h1 span{color:var(--accent)}
+header p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+h2{font-family:var(--f-display);font-weight:600;font-size:15px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 8px;color:var(--muted)}
+.btn{font:inherit;font-weight:600;padding:8px 14px;border-radius:4px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--ink);color:var(--sheet);border-color:var(--ink)}
+.btn:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
+.tab{font:inherit;font-weight:600;font-size:16px;padding:10px 16px;border:1px solid var(--line);border-radius:4px;background:var(--sheet);color:var(--ink);cursor:pointer}
+.tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#1a1300}
+.lay{display:grid;grid-template-columns:320px 1fr;gap:14px;align-items:start}
+@media (max-width:860px){.lay{grid-template-columns:1fr}}
+.panel{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:14px}
+.group{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+.group:first-child{border-top:0;margin-top:0;padding-top:0}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+label{font-weight:600}
+output{font-variant-numeric:tabular-nums;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+select{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:flex-start;font-weight:400;margin:6px 0}
+.chk input{margin-top:4px;accent-color:var(--accent)}
+.note{font-size:13px;color:var(--muted);margin:6px 0 0}
+canvas{display:block;width:100%;background:var(--bg);border:1px solid var(--line);border-radius:4px}
+.tests{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+@media (max-width:560px){.tests{grid-template-columns:1fr}}
+.test{display:grid;gap:4px;padding:10px;border:1px solid var(--line);border-radius:4px;background:var(--sheet)}
+.test b{font-family:var(--f-display);font-size:18px;text-transform:uppercase;letter-spacing:.02em}
+.test .res{font-weight:700}
+.test .res.ok{color:var(--ok)} .test .res.bad{color:var(--bad)}
+.test small{color:var(--muted)}
+.pill{display:inline-block;font-weight:700;padding:4px 10px;border-radius:999px;color:#fff;background:var(--ok)}
+.pill.bad{background:var(--bad)}
+.kv{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin:10px 0}
+.kv div{padding:8px 10px;border:1px solid var(--line);border-radius:4px;background:var(--sheet)}
+.kv span{display:block;font-size:12px;color:var(--muted)} .kv b{font-size:18px;font-variant-numeric:tabular-nums}
+.bar{height:14px;border-radius:7px;background:var(--grid);overflow:hidden;border:1px solid var(--line)}
+.kv .bar{padding:0}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .15s}
+.kv .pill{color:#fff}
+.forklar{margin-top:14px}
+.forklar p,.forklar li{max-width:75ch}
+.sitat{border-left:3px solid var(--accent);padding:4px 12px;margin:8px 0;color:var(--ink)}
+.utenfor{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);margin-left:4px}
+/* Tavlemodus: større tekst og skjerm, uten innledning */
+body.tavle{font-size:18px}
+body.tavle header p,body.tavle .back,body.tavle .forklar{display:none}
+body.tavle .lay{grid-template-columns:380px 1fr}
+body.tavle .test b{font-size:24px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <a class="back" href="index.html">← ADR grunnkurs</a>
+      <h1>ADR-<span>simulator</span></h1>
+      <p>Prøv selv hvorfor reglene er som de er: sikre kolliene på lasteplanet og se om de står ved full brems, i sving og ved rygging, og se hvordan væsken skvalper i en tank som ikke er fylt riktig.</p>
+    </div>
+    <button type="button" class="btn primary" id="btnTavle">Tavlemodus</button>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-last" aria-selected="true" aria-controls="p-last">Lastsikring (7.5.7.1)</button>
+    <button class="tab" role="tab" id="tab-tank" aria-selected="false" aria-controls="p-tank">Tank og skvalp (4.3.2.2.4)</button>
+  </div>
+
+  <!-- ========== Lastsikring ========== -->
+  <section id="p-last" role="tabpanel" aria-labelledby="tab-last">
+    <div class="lay">
+      <div class="panel">
+        <div class="group">
+          <h2>Last</h2>
+          <select id="lastType"></select>
+          <p class="note" id="lastNote"></p>
+        </div>
+        <div class="group">
+          <h2>Underlag</h2>
+          <select id="underlag">
+            <option value="0.2">Glatt eller vått metallplan (μ ≈ 0,2)</option>
+            <option value="0.4" selected>Tre mot tre, tørt (μ ≈ 0,4)</option>
+            <option value="0.6">Friksjonsmatte (μ ≈ 0,6)</option>
+          </select>
+        </div>
+        <div class="group">
+          <h2>Sperring</h2>
+          <label class="chk"><input type="checkbox" id="spFram"> Stuet helt inntil frontveggen</label>
+          <label class="chk"><input type="checkbox" id="spSide"> Sperret til sidene (lemmer, stolper eller annen last)</label>
+          <label class="chk"><input type="checkbox" id="spBak"> Sperret bak (lastebjelke eller annen last)</label>
+        </div>
+        <div class="group">
+          <h2>Stropper over lasten</h2>
+          <div class="row"><label for="antall">Antall stropper</label><output id="o-antall"></output></div>
+          <input type="range" id="antall" min="0" max="6" step="1" value="0">
+          <div class="row"><label for="stf">Forspenning per stropp</label><output id="o-stf"></output></div>
+          <input type="range" id="stf" min="150" max="750" step="50" value="400">
+          <div class="row"><label for="vinkel">Vinkel mot planet</label><output id="o-vinkel"></output></div>
+          <input type="range" id="vinkel" min="20" max="90" step="5" value="70">
+          <p class="note">Forspenningen (STF) står på etiketten på stroppen, i daN.</p>
+        </div>
+      </div>
+
+      <div>
+        <canvas id="cvLast" height="300" aria-label="Lasteplanet med kolliet, sett fra siden eller bakfra"></canvas>
+        <div class="tests">
+          <button class="test btn" data-test="fram"><b>Full brems</b><small>0,8 g framover</small><span class="res" id="r-fram"></span></button>
+          <button class="test btn" data-test="side"><b>Sving</b><small>0,5 g til siden</small><span class="res" id="r-side"></span></button>
+          <button class="test btn" data-test="bak"><b>Rygging og rykk</b><small>0,5 g bakover</small><span class="res" id="r-bak"></span></button>
+        </div>
+        <div class="kv">
+          <div><span>Kolliet veier</span><b id="k-vekt"></b></div>
+          <div><span>Stropper som trengs</span><b id="k-trengs"></b></div>
+          <div><span>Holder friksjonen alene?</span><b id="k-friksjon"></b></div>
+        </div>
+        <p class="note" id="lastMsg" aria-live="polite">Trykk på en av prøvene for å se hva som skjer.</p>
+      </div>
+    </div>
+
+    <div class="panel forklar">
+      <h2>Slik henger det sammen <span class="utenfor">Kreftene er forenklet etter EN 12195-1, ikke i boka</span></h2>
+      <p>ADR 7.5.7.1 sier hva som skal oppnås, men ikke hvordan du regner:</p>
+      <p class="sitat">«Kolli med farlig gods og uemballert farlig gods skal sikres på en hensiktsmessig måte (med for eksempel festestropper, forskyvbare sprosselemmer og justerbare braketter) i kjøretøyet/vognen eller containeren slik at det ikke flytter seg, vrir seg eller blir skadet.» … «Disse kravene kan ansees oppfylt hvis lasten er sikret i samsvar med standard EN12195-1:2010»</p>
+      <ul>
+        <li><b>Kreftene:</b> ved full brems presses lasten framover med 0,8 ganger vekten, i sving og bakover med 0,5 ganger vekten. Det er verdiene for vegtransport i EN 12195-1.</li>
+        <li><b>Glir:</b> friksjonen holder bare μ ganger vekten. Stropper over lasten presser den ned og gir mer friksjon. Sperring mot frontvegg, lemmer eller annen last tar kraften direkte.</li>
+        <li><b>Velter:</b> et høyt og smalt kolli, som et fat som står alene, velter før det glir. Kraften virker i tyngdepunktet, og kolliet velter når den er større enn bredden delt på høyden.</li>
+        <li><b>Ikke stram for hardt:</b> stroppene «må … ikke strammes så hardt at de skader kolliet» (7.5.7.1). Et bulket fat eller en sprukket IBC kan lekke.</li>
+        <li>Simulatoren regner forenklet og er laget for undervisning. Den er ikke en lastsikringsberegning for en virkelig transport.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ========== Tank og skvalp ========== -->
+  <section id="p-tank" role="tabpanel" aria-labelledby="tab-tank" hidden>
+    <div class="lay">
+      <div class="panel">
+        <div class="group">
+          <h2>Tank</h2>
+          <div class="row"><label for="volum">Tankens volum</label><output id="o-volum"></output></div>
+          <input type="range" id="volum" min="6000" max="40000" step="1000" value="30000">
+          <div class="row"><label for="rom">Seksjoner (mellomvegger eller skvalpeskott)</label><output id="o-rom"></output></div>
+          <input type="range" id="rom" min="1" max="6" step="1" value="1">
+        </div>
+        <div class="group">
+          <h2>Fylling</h2>
+          <div class="row"><label for="fyll">Fyllingsgrad</label><output id="o-fyll"></output></div>
+          <input type="range" id="fyll" min="0" max="100" step="1" value="50">
+          <label class="chk"><input type="checkbox" id="tykk"> Væsken er tyktflytende (kinematisk viskositet ved 20 °C minst 2680 mm²/s)</label>
+        </div>
+        <div class="group">
+          <h2>Bremsing</h2>
+          <div class="row"><label for="brems">Bremsing</label><output id="o-brems"></output></div>
+          <input type="range" id="brems" min="0.2" max="0.8" step="0.05" value="0.6">
+          <div class="row" style="margin-top:10px"><button class="btn primary" id="btnBrems">Brems</button><button class="btn" id="btnStopp">Slipp bremsen</button></div>
+        </div>
+      </div>
+      <div>
+        <canvas id="cvTank" height="300" aria-label="Tankbil sett fra siden med væsken i hver seksjon"></canvas>
+        <div class="kv">
+          <div><span>Hver seksjon</span><b id="t-seksjon"></b></div>
+          <div><span>Etter 4.3.2.2.4</span><b id="t-regel"></b></div>
+          <div><span>Skvalpet dytter bilen fram</span><b id="t-dytt"></b><div class="bar" style="margin-top:4px"><i id="t-bar"></i></div></div>
+        </div>
+        <p class="note" id="tankMsg" aria-live="polite"></p>
+      </div>
+    </div>
+    <div class="panel forklar">
+      <h2>Slik henger det sammen</h2>
+      <p class="sitat">4.3.2.2.4: «Tank for transport av væske, flytende gass eller nedkjølt flytende gass, som ikke har mellomvegger eller skvalpeskott som deler den i seksjoner på høyst 7 500 liter, skal være fylt til ikke under 80% eller til ikke over 20%, av sitt volum.»</p>
+      <ul>
+        <li><b>Hvorfor:</b> en halvfull tank uten skott har plass til at væsken slår fram og tilbake. Når du bremser, kommer væsken etter og dytter bilen framover, så bremselengden blir lengre. I sving kan skvalpet velte bilen.</li>
+        <li><b>Nesten full:</b> væsken har ikke plass til å bevege seg. <b>Nesten tom:</b> det er lite væske som kan dytte.</li>
+        <li><b>Skvalpeskott:</b> deler tanken i seksjoner på høyst 7 500 liter, så hver bølge blir liten. Da gjelder ikke kravet om fyllingsgrad.</li>
+        <li><b>Unntak:</b> væske med kinematisk viskositet ved 20 °C på minst 2680 mm²/s, smeltede stoffer like tyktflytende ved fylletemperaturen, og UN 1963 og UN 1966.</li>
+        <li><b>Henger sammen med</b> spesialiseringskurs for tank (8.2.1.3) og FL- og AT-kjøretøy (9.1.1.2). Skvalpet i simulatoren er en forenklet modell laget for undervisning.</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const g = 9.81;
+const nb = (x, d = 0) => x.toLocaleString('nb-NO', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+// ---------- Faner og tavlemodus ----------
+const faner = { last: $('p-last'), tank: $('p-tank') };
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  const k = t.id.slice(4);
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === t));
+  for (const [n, p] of Object.entries(faner)) p.hidden = n !== k;
+  tegnAlt();
+}));
+$('btnTavle').onclick = () => {
+  const på = document.body.classList.toggle('tavle');
+  $('btnTavle').textContent = på ? 'Avslutt tavlemodus' : 'Tavlemodus';
+  try { if (på && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen(); else if (!på && document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  setTimeout(tegnAlt, 100);
+};
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('tavle')) $('btnTavle').click(); });
+
+function klargjor(cv) {
+  const r = window.devicePixelRatio || 1, w = cv.clientWidth, h = Math.round(Math.min(420, Math.max(240, w * 0.42)));
+  cv.style.height = h + 'px';
+  if (cv.width !== Math.round(w * r) || cv.height !== Math.round(h * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); }
+  const c = cv.getContext('2d'); c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
+  return { c, w, h };
+}
+
+// =====================================================================
+// LASTSIKRING
+// =====================================================================
+// Mål i meter og kg. L er lengden langs bilen, B er bredden, H er høyden. Tyngdepunktet er midt i kolliet.
+const LASTER = [
+  { id: 'fat', navn: 'Ett fat diesel, 200 liter, stående', m: 185, L: 0.6, B: 0.6, H: 0.9, form: 'fat', note: 'Høyt og smalt: velter lett framover når du bremser.' },
+  { id: 'fat4', navn: 'Pall med fire fat diesel', m: 765, L: 1.2, B: 1.2, H: 1.05, form: 'fat4', note: 'Tung og bred. Stropper over fatene kan bulke dem hvis de strammes for hardt.' },
+  { id: 'ibc', navn: 'IBC 1000 liter etsende væske (8)', m: 1300, L: 1.2, B: 1.0, H: 1.16, form: 'ibc', note: 'Svært tung. Friksjonen alene holder ikke ved full brems.' },
+  { id: 'gass', navn: 'Pall med propanflasker i bur', m: 700, L: 1.2, B: 0.8, H: 1.5, form: 'gass', note: 'Høy last. CV10 sier hvordan flaskene skal ligge eller stå.' },
+  { id: 'lq', navn: 'Pall med kartonger i begrensede mengder (LQ)', m: 450, L: 1.2, B: 0.8, H: 1.4, form: 'kart', note: 'Lett, men høy og smal: kan velte i sving.' },
+];
+$('lastType').innerHTML = LASTER.map(l => `<option value="${l.id}">${l.navn}</option>`).join('');
+const RETNING = {
+  fram: { c: 0.8, navn: 'Full brems', dim: 'L', sp: 'spFram' },
+  side: { c: 0.5, navn: 'Sving', dim: 'B', sp: 'spSide' },
+  bak: { c: 0.5, navn: 'Rygging og rykk', dim: 'L', sp: 'spBak' },
+};
+
+function lastOppsett() {
+  const l = LASTER.find(x => x.id === $('lastType').value);
+  return { l, mu: +$('underlag').value, n: +$('antall').value, FT: +$('stf').value * 10, a: +$('vinkel').value * Math.PI / 180 };
+}
+// Regner ut for én retning: glir, velter eller holder, og hvor mange stropper som trengs.
+function vurder(o, r) {
+  const R = RETNING[r], { l, mu, n, FT, a } = o, W = l.m * g, F = R.c * W, b = l[R.dim];
+  const sperret = $(R.sp).checked;
+  const ned = 2 * n * FT * Math.sin(a);                    // stroppene presser kolliet ned (begge sider av stroppen)
+  const holdGli = mu * (W + ned);
+  const glir = !sperret && F > holdGli;
+  // Velting om kanten: kraften virker i tyngdepunktet (H/2). Vekten og stroppene holder igjen med armen b/2.
+  // Mot frontveggen kan det ikke velte framover når veggen er minst like høy som kolliet.
+  const velter = !(r === 'fram' && sperret) && F * l.H / 2 > (W + ned) * b / 2;
+  const trengsGli = sperret || F <= mu * W ? 0 : Math.ceil((F - mu * W) / (mu * 2 * FT * Math.sin(a)));
+  const trengsVelt = (r === 'fram' && sperret) || F * l.H / 2 <= W * b / 2 ? 0 : Math.ceil((F * l.H / b - W) / (2 * FT * Math.sin(a)));
+  return { glir, velter, trengs: Math.max(trengsGli, trengsVelt), friksjon: F <= mu * W, F, holdGli };
+}
+function oppdaterLast() {
+  const o = lastOppsett();
+  $('o-antall').textContent = o.n; $('o-stf').textContent = nb(+$('stf').value) + ' daN'; $('o-vinkel').textContent = $('vinkel').value + '°';
+  $('lastNote').textContent = o.l.note;
+  $('k-vekt').textContent = nb(o.l.m) + ' kg';
+  let trengs = 0, friksjon = true;
+  for (const r of Object.keys(RETNING)) {
+    const v = vurder(o, r);
+    trengs = Math.max(trengs, v.trengs); if (!v.friksjon && !$(RETNING[r].sp).checked) friksjon = false;
+    const el = $('r-' + r);
+    el.textContent = v.velter ? 'Velter' : v.glir ? 'Glir' : 'Står';
+    el.className = 'res ' + (v.velter || v.glir ? 'bad' : 'ok');
+  }
+  $('k-trengs').textContent = trengs ? `${trengs} med denne sperringen` : 'Ingen flere';
+  $('k-friksjon').textContent = friksjon ? 'Ja' : 'Nei';
+  if (!anim) tegnLast(null, 0);
+}
+['lastType', 'underlag', 'spFram', 'spSide', 'spBak', 'antall', 'stf', 'vinkel'].forEach(id => $(id).addEventListener('input', oppdaterLast));
+
+// Tegner lasteplanet. Ved brems og rygging sett fra siden, ved sving sett bakfra.
+function tegnLast(test, t) {
+  const { c, w, h } = klargjor($('cvLast')), o = lastOppsett(), l = o.l;
+  const sett = test === 'side' ? 'bak' : 'side';
+  const sk = sett === 'side' ? Math.min(w / 8.2, h / 3.2) : Math.min(w / 4.2, h / 3.2);
+  const bakke = h - 34, plan = bakke - 0.95 * sk;
+  c.fillStyle = css('--grid'); c.fillRect(0, bakke, w, h - bakke);
+  // Bilen
+  let x0, x1;
+  if (sett === 'side') {
+    x0 = w * 0.08; x1 = x0 + 6.6 * sk;
+    c.fillStyle = css('--truck'); c.fillRect(x1 + 0.1 * sk, plan - 1.5 * sk, 1.2 * sk, 1.5 * sk + 0.25 * sk);  // førerhus til høyre (fram)
+    c.fillStyle = css('--truck2'); c.fillRect(x1 + 0.35 * sk, plan - 1.25 * sk, 0.75 * sk, 0.55 * sk);
+    c.fillStyle = css('--bed'); c.fillRect(x0, plan, x1 - x0, 0.18 * sk);
+    c.fillStyle = css('--truck2'); c.fillRect(x1 - 0.08 * sk, plan - 1.6 * sk, 0.08 * sk, 1.6 * sk);        // frontvegg
+    for (const hx of [x0 + 1.2 * sk, x0 + 2.3 * sk, x1 + 0.7 * sk]) { c.fillStyle = css('--tire'); c.beginPath(); c.arc(hx, bakke - 0.42 * sk, 0.42 * sk, 0, 7); c.fill(); }
+    c.fillStyle = css('--muted'); c.font = '12px ' + css('--f-body'); c.fillText('← bak', x0, bakke + 18); c.textAlign = 'right'; c.fillText('fram →', Math.min(w - 6, x1 + 1.3 * sk), bakke + 18); c.textAlign = 'left';
+  } else {
+    x0 = w / 2 - 1.25 * sk; x1 = w / 2 + 1.25 * sk;
+    c.fillStyle = css('--bed'); c.fillRect(x0, plan, x1 - x0, 0.18 * sk);
+    c.fillStyle = css('--truck'); c.fillRect(x0 + 0.2 * sk, plan + 0.18 * sk, x1 - x0 - 0.4 * sk, 0.3 * sk);
+    for (const hx of [x0 + 0.45 * sk, x1 - 0.45 * sk]) { c.fillStyle = css('--tire'); c.fillRect(hx - 0.2 * sk, bakke - 0.85 * sk, 0.4 * sk, 0.85 * sk); }
+    if ($('spSide').checked) { c.fillStyle = css('--truck2'); c.fillRect(x0 - 0.06 * sk, plan - 0.45 * sk, 0.06 * sk, 0.45 * sk); c.fillRect(x1, plan - 0.45 * sk, 0.06 * sk, 0.45 * sk); }
+    c.fillStyle = css('--muted'); c.font = '12px ' + css('--f-body'); c.fillText('Sett bakfra', 10, 18);
+  }
+  // Bevegelse: dx (m) og vinkel (rad) fra animasjonen
+  const v = test ? vurder(o, test) : null;
+  const ret = test === 'bak' ? -1 : 1;
+  let dx = 0, rot = 0, rist = 0;
+  if (v) {
+    if (v.velter) rot = Math.min(1, t) * Math.PI / 2 * ret;
+    else if (v.glir) dx = Math.min(1, t) * (test === 'side' ? 0.7 : 2.2) * ret;
+    else rist = Math.sin(t * 40) * 0.01 * (1 - Math.min(1, t));
+  }
+  const bredde = sett === 'side' ? l.L : l.B;
+  const midt = sett === 'side' ? ($('spFram').checked ? x1 - 0.08 * sk - bredde / 2 * sk : x0 + 4.2 * sk) : w / 2;
+  let cx = midt + (dx + rist) * sk;
+  if (sett === 'side' && test === 'fram' && v && v.glir) cx = Math.min(cx, x1 - 0.08 * sk - bredde / 2 * sk);
+  const bw = bredde * sk, bh = l.H * sk;
+  c.save();
+  const kant = rot > 0 ? cx + bw / 2 : cx - bw / 2;
+  c.translate(kant, plan); c.rotate(rot); c.translate(-kant, -plan);
+  tegnKolli(c, l.form, cx - bw / 2, plan - bh, bw, bh, sett);
+  // Stropper over lasten
+  const n = o.n;
+  if (n) {
+    c.strokeStyle = css('--accent'); c.lineWidth = 3;
+    if (sett === 'side') {
+      for (let i = 0; i < Math.min(n, 4); i++) { const sx = cx - bw / 2 + bw * (i + 1) / (Math.min(n, 4) + 1); c.beginPath(); c.moveTo(sx, plan - bh); c.lineTo(sx, plan); c.stroke(); }
+    } else {
+      const a = +$('vinkel').value * Math.PI / 180, ut = Math.min(bh / Math.tan(a), 1.2 * sk);
+      c.beginPath(); c.moveTo(cx - bw / 2 - ut, plan); c.lineTo(cx - bw / 2, plan - bh); c.lineTo(cx + bw / 2, plan - bh); c.lineTo(cx + bw / 2 + ut, plan); c.stroke();
+    }
+  }
+  c.restore();
+  // Kraftpil
+  if (test) {
+    const R = RETNING[test], px = sett === 'side' ? cx : cx, py = plan - bh / 2;
+    const len = R.c * 1.6 * sk * ret;
+    c.strokeStyle = css('--bad'); c.fillStyle = css('--bad'); c.lineWidth = 4;
+    c.beginPath(); c.moveTo(px, py); c.lineTo(px + len, py); c.stroke();
+    c.beginPath(); c.moveTo(px + len, py); c.lineTo(px + len - 12 * ret, py - 8); c.lineTo(px + len - 12 * ret, py + 8); c.fill();
+    c.font = '600 14px ' + css('--f-body'); c.fillText(`${nb(R.c, 1)} g`, px + len / 2 - 14, py - 10);
+    if (v && (v.glir || v.velter) && t >= 1 && (l.form === 'fat' || l.form === 'fat4' || l.form === 'ibc')) {
+      c.fillStyle = css('--liquid'); c.globalAlpha = 0.7;
+      c.beginPath(); c.ellipse(cx + (rot ? ret * bh * 0.8 : 0), plan + 0.02 * sk, 0.9 * sk, 0.06 * sk, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+    }
+  }
+}
+function tegnKolli(c, form, x, y, bw, bh, sett) {
+  c.lineWidth = 1.5; c.strokeStyle = css('--ink');
+  if (form === 'fat' || form === 'fat4') {
+    const antall = form === 'fat' ? 1 : 2, pall = form === 'fat4' ? bh * 0.13 : 0;
+    if (pall) { c.fillStyle = css('--bed'); c.fillRect(x, y + bh - pall, bw, pall); }
+    for (let i = 0; i < antall; i++) {
+      const fx = x + i * bw / antall, fw = bw / antall;
+      c.fillStyle = css('--drum'); c.fillRect(fx + 1, y, fw - 2, bh - pall); c.strokeRect(fx + 1, y, fw - 2, bh - pall);
+      c.strokeStyle = 'rgba(255,255,255,.35)'; for (const k of [0.33, 0.66]) { c.beginPath(); c.moveTo(fx + 1, y + (bh - pall) * k); c.lineTo(fx + fw - 1, y + (bh - pall) * k); c.stroke(); } c.strokeStyle = css('--ink');
+      merke(c, fx + fw / 2, y + (bh - pall) * 0.5, Math.min(fw * 0.45, 28), '3');
+    }
+  } else if (form === 'ibc') {
+    const pall = bh * 0.12;
+    c.fillStyle = css('--bed'); c.fillRect(x, y + bh - pall, bw, pall);
+    c.fillStyle = css('--ibc'); c.fillRect(x + 2, y, bw - 4, bh - pall); c.strokeRect(x + 2, y, bw - 4, bh - pall);
+    c.strokeStyle = css('--muted'); for (let k = 1; k < 5; k++) { c.beginPath(); c.moveTo(x + 2 + (bw - 4) * k / 5, y); c.lineTo(x + 2 + (bw - 4) * k / 5, y + bh - pall); c.stroke(); }
+    c.strokeStyle = css('--ink'); merke(c, x + bw / 2, y + bh * 0.45, Math.min(bw * 0.3, 30), '8');
+  } else if (form === 'gass') {
+    const pall = bh * 0.08, n = 4;
+    c.fillStyle = css('--bed'); c.fillRect(x, y + bh - pall, bw, pall);
+    for (let i = 0; i < n; i++) { const fx = x + i * bw / n + 2, fw = bw / n - 4; c.fillStyle = css('--gas'); c.beginPath(); c.roundRect ? c.roundRect(fx, y + 6, fw, bh - pall - 6, fw / 2) : c.rect(fx, y + 6, fw, bh - pall - 6); c.fill(); }
+    c.strokeStyle = css('--muted'); c.strokeRect(x, y, bw, bh - pall); c.strokeStyle = css('--ink'); merke(c, x + bw / 2, y + bh * 0.4, Math.min(bw * 0.3, 30), '2');
+  } else {
+    const pall = bh * 0.1, rader = 4;
+    c.fillStyle = css('--bed'); c.fillRect(x, y + bh - pall, bw, pall);
+    for (let i = 0; i < rader; i++) { const ry = y + i * (bh - pall) / rader; c.fillStyle = css('--load'); c.fillRect(x + 1, ry + 1, bw - 2, (bh - pall) / rader - 2); c.strokeRect(x + 1, ry + 1, bw - 2, (bh - pall) / rader - 2); }
+    lq(c, x + bw / 2, y + bh * 0.4, Math.min(bw * 0.25, 22));
+  }
+}
+function merke(c, x, y, s, tall) {
+  c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillStyle = '#fff'; c.fillRect(-s / 2, -s / 2, s, s); c.strokeStyle = '#000'; c.lineWidth = 1; c.strokeRect(-s / 2, -s / 2, s, s); c.restore();
+  c.fillStyle = '#000'; c.font = `700 ${Math.round(s * 0.45)}px ${css('--f-body')}`; c.textAlign = 'center'; c.fillText(tall, x, y + s * 0.15); c.textAlign = 'left';
+}
+function lq(c, x, y, s) {
+  c.save(); c.translate(x, y); c.rotate(Math.PI / 4); c.fillStyle = '#fff'; c.fillRect(-s / 2, -s / 2, s, s); c.fillStyle = '#000';
+  c.fillRect(-s / 2, -s / 2, s, s * 0.25); c.fillRect(-s / 2, s * 0.25, s, s * 0.25); c.fillRect(-s / 2, -s / 2, s * 0.25, s); c.fillRect(s * 0.25, -s / 2, s * 0.25, s); c.restore();
+}
+
+let anim = null;
+document.querySelectorAll('[data-test]').forEach(b => b.addEventListener('click', () => {
+  const test = b.dataset.test, o = lastOppsett(), v = vurder(o, test), R = RETNING[test];
+  cancelAnimationFrame(anim); const t0 = performance.now();
+  const steg = now => { const t = (now - t0) / 900; tegnLast(test, t); anim = t < 1.6 ? requestAnimationFrame(steg) : null; };
+  anim = requestAnimationFrame(steg);
+  const kg = x => nb(Math.round(x / g)) + ' kg';
+  $('lastMsg').textContent = v.velter
+    ? `${R.navn}: kolliet velter. Kraften virker i tyngdepunktet, høyt oppe, og kolliet er for smalt i forhold til høyden. Sperr det, eller bruk stropper over (trengs: ${v.trengs}).`
+    : v.glir
+      ? `${R.navn}: kolliet glir. Kraften er ${kg(v.F)}, men friksjonen holder bare ${kg(v.holdGli)}. Sperr det, legg friksjonsmatte under, eller bruk flere stropper (trengs: ${v.trengs}).`
+      : `${R.navn}: kolliet står. ${$(R.sp).checked ? 'Sperringen tar kraften.' : `Friksjonen holder ${kg(v.holdGli)} mot en kraft på ${kg(v.F)}.`}`;
+}));
+
+// =====================================================================
+// TANK OG SKVALP
+// =====================================================================
+// Hver seksjon tegnes som et rektangel sett fra siden. Væskeflaten vipper med vinkelen θ(t):
+// ved brems går θ mot atan(a/g) med overskudd og svinging, og når bremsen slippes svinger den tilbake.
+const T = { theta: 0, omega: 0, mål: 0, t0: 0, siste: 0, kjører: null, topp: 0 };
+function tankOppsett() {
+  const V = +$('volum').value, n = +$('rom').value, f = +$('fyll').value / 100;
+  return { V, n, f, sek: V / n, a: +$('brems').value, tykk: $('tykk').checked };
+}
+function oppdaterTank() {
+  const o = tankOppsett();
+  $('o-volum').textContent = nb(o.V) + ' liter'; $('o-rom').textContent = o.n; $('o-fyll').textContent = Math.round(o.f * 100) + ' %'; $('o-brems').textContent = nb(o.a, 2) + ' g';
+  $('t-seksjon').textContent = nb(Math.round(o.sek)) + ' liter';
+  const krav = o.sek > 7500 && !o.tykk, ok = !krav || o.f >= 0.8 || o.f <= 0.2;
+  $('t-regel').innerHTML = !krav ? '<span class="pill">Kravet gjelder ikke</span>' : ok ? '<span class="pill">Tillatt</span>' : '<span class="pill bad">Ikke tillatt</span>';
+  $('tankMsg').textContent = !krav
+    ? (o.tykk ? 'Tyktflytende væske er unntatt kravet i 4.3.2.2.4.' : 'Seksjonene er på høyst 7 500 liter, så kravet om fyllingsgrad gjelder ikke.')
+    : ok ? 'Seksjonene er over 7 500 liter, og tanken er fylt til ikke under 80 % eller ikke over 20 %.'
+      : 'Seksjonene er over 7 500 liter uten skvalpeskott, og fyllingsgraden er mellom 20 og 80 %. Det er ikke tillatt etter 4.3.2.2.4.';
+  if (!T.kjører) tegnTank();
+}
+['volum', 'rom', 'fyll', 'brems', 'tykk'].forEach(id => $(id).addEventListener('input', oppdaterTank));
+
+// Hvor mye skvalpet dytter: fritt væskeparti er størst ved halvfull seksjon, og en lang seksjon gir mer fart i bølgen.
+function skvalpFaktor(o) {
+  const lengde = Math.min(1, (o.sek / 7500) / 2.5), demp = o.tykk ? 0.25 : 1;
+  return 4 * o.f * (1 - o.f) * (0.35 + 0.65 * lengde) * demp;
+}
+function steg(now) {
+  const o = tankOppsett(), dt = Math.min(0.05, (now - T.siste) / 1000); T.siste = now;
+  const ls = 6.6 / o.n, w0 = Math.sqrt(g * Math.PI / ls * Math.tanh(Math.PI * Math.max(0.05, o.f) * 1.9 / ls));  // egenfrekvens for skvalp i seksjonen
+  const zeta = o.tykk ? 0.6 : 0.06;
+  const acc = -w0 * w0 * (T.theta - T.mål) - 2 * zeta * w0 * T.omega;
+  T.omega += acc * dt; T.theta += T.omega * dt;
+  const sk = skvalpFaktor(o), over = Math.max(0, Math.abs(T.theta) / Math.max(1e-6, Math.atan(o.a)) - 1);
+  const dytt = T.mål ? sk * (0.5 + over) : sk * Math.abs(T.theta) / Math.max(1e-6, Math.atan(o.a)) * 0.6;
+  T.topp = Math.max(T.topp * 0.995, dytt);
+  $('t-dytt').textContent = T.mål || Math.abs(T.theta) > 0.002 ? (dytt < 0.08 ? 'Lite' : dytt < 0.3 ? 'Merkbart' : 'Kraftig') : '–';
+  $('t-bar').style.width = Math.min(100, T.topp * 100) + '%';
+  tegnTank();
+  T.kjører = Math.abs(T.theta) > 0.0005 || Math.abs(T.omega) > 0.0005 || T.mål ? requestAnimationFrame(steg) : null;
+}
+function start() { if (!T.kjører) { T.siste = performance.now(); T.kjører = requestAnimationFrame(steg); } }
+$('btnBrems').onclick = () => { T.mål = Math.atan(+$('brems').value); T.topp = 0; start(); };
+$('btnStopp').onclick = () => { T.mål = 0; start(); };
+
+function tegnTank() {
+  const { c, w, h } = klargjor($('cvTank')), o = tankOppsett();
+  const sk = Math.min(w / 9.2, h / 3.3), bakke = h - 26, x0 = w * 0.06, L = 6.6 * sk, H = 1.55 * sk, y0 = bakke - 0.95 * sk - H;
+  c.fillStyle = css('--grid'); c.fillRect(0, bakke, w, h - bakke);
+  c.fillStyle = css('--truck'); c.fillRect(x0 + L + 0.15 * sk, y0 + 0.2 * sk, 1.3 * sk, H + 0.5 * sk);
+  c.fillStyle = css('--truck2'); c.fillRect(x0 + L + 0.45 * sk, y0 + 0.4 * sk, 0.8 * sk, 0.5 * sk);
+  c.fillStyle = css('--truck2'); c.fillRect(x0, y0 + H, L + 0.2 * sk, 0.22 * sk);
+  for (const hx of [x0 + 1.0 * sk, x0 + 2.0 * sk, x0 + L + 0.8 * sk]) { c.fillStyle = css('--tire'); c.beginPath(); c.arc(hx, bakke - 0.42 * sk, 0.42 * sk, 0, 7); c.fill(); }
+  const ls = L / o.n, tan = Math.tan(Math.max(-1.2, Math.min(1.2, T.theta)));
+  for (let i = 0; i < o.n; i++) {
+    const sx = x0 + i * ls;
+    // Væskeflaten vipper fram (mot høyre) ved brems. Høyden midt i seksjonen finnes slik at væskemengden er den samme,
+    // også når flaten treffer toppen eller bunnen av tanken.
+    const N = 60, dybde = (hc, x) => Math.max(0, Math.min(H, hc + (x - (sx + ls / 2)) * tan));
+    const areal = hc => { let a = 0; for (let k = 0; k < N; k++) a += dybde(hc, sx + ls * (k + 0.5) / N); return a / N; };
+    let lo = -ls * Math.abs(tan) - H, hi = H + ls * Math.abs(tan) + H;
+    for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (areal(m) < o.f * H) lo = m; else hi = m; }
+    const hc = (lo + hi) / 2, pts = [], kant = [[sx, y0 + H], [sx + ls, y0 + H]];
+    for (let k = 0; k <= N; k++) { const x = sx + ls * k / N; pts.push([x, y0 + H - dybde(hc, x)]); }
+    c.save(); c.beginPath(); c.roundRect ? c.roundRect(x0, y0, L, H, 0.3 * sk) : c.rect(x0, y0, L, H); c.clip(); c.beginPath(); c.rect(sx, y0, ls, H); c.clip();
+    c.fillStyle = css('--liquid'); c.beginPath(); c.moveTo(...kant[0]); for (const p of pts) c.lineTo(...p); c.lineTo(...kant[1]); c.closePath(); c.fill();
+    c.strokeStyle = css('--liquid2'); c.lineWidth = 2; c.beginPath(); pts.forEach((p, k) => (k ? c.lineTo(...p) : c.moveTo(...p))); c.stroke();
+    c.restore();
+    if (i) { c.strokeStyle = css('--ink'); c.lineWidth = 3; c.beginPath(); c.moveTo(sx, y0); c.lineTo(sx, y0 + H); c.stroke(); }
+  }
+  c.strokeStyle = css('--ink'); c.lineWidth = 2; c.beginPath(); c.roundRect ? c.roundRect(x0, y0, L, H, 0.3 * sk) : c.rect(x0, y0, L, H); c.stroke();
+  // 20 % og 80 %
+  c.setLineDash([6, 5]); c.strokeStyle = css('--muted'); c.lineWidth = 1;
+  for (const p of [0.2, 0.8]) { const y = y0 + H * (1 - p); c.beginPath(); c.moveTo(x0, y); c.lineTo(x0 + L, y); c.stroke(); c.fillStyle = css('--muted'); c.font = '12px ' + css('--f-body'); c.fillText(p * 100 + ' %', x0 - 34, y + 4); }
+  c.setLineDash([]);
+  if (T.mål) { c.fillStyle = css('--bad'); c.font = '600 14px ' + css('--f-body'); c.fillText('Bremser ' + nb(+$('brems').value, 2) + ' g  →', x0, y0 - 10); }
+}
+
+function tegnAlt() { if (!faner.last.hidden) tegnLast(null, 0); if (!faner.tank.hidden) tegnTank(); }
+window.addEventListener('resize', tegnAlt);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', tegnAlt);
+oppdaterLast(); oppdaterTank();
+})();
+</script>
+</body>
+</html>
