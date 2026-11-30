@@ -1695,7 +1695,15 @@ $('#resetM').addEventListener('click', () => { if (confirm('Nullstille fremdrift
 // Knapper for stasjonens laber. På stien vises beste resultat.
 const labBtns = (s, attr, score) => (s.labs || []).map(k => { const b = store.labs[k]; return `<button class="btn" ${attr} data-lab="${k}" title="${esc(LABS[k].desc)}">Lab: ${esc(LABS[k].name)}${score && b != null ? ` · ${b} %` : ''}</button>`; }).join('');
 const bindLabBtns = () => document.querySelectorAll('[data-lab-go]').forEach(b => b.onclick = () => startLab(b.dataset.lab));
+// Direkte lenke til en lab, for eksempel #lab=poeng (brukes av undervisningsmodusen i Taktlinja)
+function fraLenke() {
+  const m = location.hash.match(/^#lab=(\w+)$/);
+  if (!m || !LABS[m[1]]) return false;
+  history.replaceState(null, '', location.pathname); renderHome(); startLab(m[1]);
+  return true;
+}
 function goHome() {
+  if (fraLenke()) return;
   if (location.hash === '#enkel') return showSimpleHome();
   document.body.classList.remove('simple');
   $('#play').hidden = true; $('#home').hidden = false; renderHome(); scrollTo(0, 0);
@@ -3290,7 +3298,7 @@ function runBrann(run) {
   }
 }
 
-location.hash === '#enkel' ? showSimpleHome() : renderHome();
+if (!fraLenke()) location.hash === '#enkel' ? showSimpleHome() : renderHome();
 </script>
 </body>
 </html>

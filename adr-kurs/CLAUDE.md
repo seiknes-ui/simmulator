@@ -22,6 +22,11 @@ Spørsmål i `QS` kan ha et sjuende felt for målgruppe:
 - Alt skal bygge på ADR/RID 2025 og forskrift om landtransport av farlig gods fra DSB. Sjekk fakta i boka før de skrives inn.
 - Sidetall lages med `verktoy/bokreferanser.py`. Kjør den etter hver endring av kilder eller fagstoff, og ikke skriv sidetall for hånd.
 
+## Kursdata til undervisningsmodusen
+ADR-økta i Taktlinja (`okt.html` i repoet `seiknes-ui/takt`) viser fagstoffet som lysbilder og spørsmålene som live-quiz. Den leser `adr-kurs/kursdata.json` fra GitHub Pages.
+- Kjør `node adr-kurs/verktoy/kursdata.mjs` etter hver endring av spørsmål, fagstoff, stasjoner eller labber, og etter `bokreferanser.py`, og ta med `kursdata.json` i samme commit.
+- Labbene kan åpnes direkte med `#lab=<id>` (for eksempel `index.html#lab=poeng`). Økta sender elevene dit.
+
 ## Sjekk sammenhenger i andre kapitler
 Når noe nytt legges inn, skal du alltid se etter hvordan det henger sammen med andre kapitler i boka, og ta det med:
 - **Tabell A:** hvilke kolonner viser til regelen (for eksempel (6) → 3.3, (7a) → 3.4, (7b) → 3.5, (15) → 1.1.3.6 og 8.6, (18) → 7.5.11, (19) → 8.5, (20) → 5.3.2.3)?
