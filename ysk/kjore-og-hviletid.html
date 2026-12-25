@@ -62,6 +62,7 @@ h2{font-family:var(--f-display);font-weight:700;font-size:32px;line-height:1.05;
 .kort ul{margin:0;padding-left:20px;display:grid;gap:7px}
 .kort .src{margin:12px 0 0;font-size:13px;color:var(--muted)}
 .kort img{display:block;width:100%;height:auto;border-radius:3px;margin-bottom:12px}
+.bred{grid-column:1/-1}
 .nytt{border-color:var(--accent);background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--sheet)}
 .btn{font:inherit;font-weight:600;cursor:pointer;display:inline-block;text-decoration:none;min-height:44px;padding:9px 18px;border-radius:4px;background:var(--ink);color:var(--sheet);border:1px solid var(--ink)}
 .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--badge-ink)}
@@ -91,7 +92,7 @@ footer a{color:inherit}
   <header>
     <a class="back" href="./">← YSK-modulene</a>
     <h1>Kjøre- og <span>hviletid</span></h1>
-    <img class="hero" src="bilder/hviletid-header.webp" width="1493" height="573" alt="Veronika ser på klokka ved siden av en parkert lastebil på en rasteplass ved fjorden. Hunden Basse sitter ved siden av henne.">
+    <img class="hero" src="bilder/hviletid-header.webp" width="1960" height="751" alt="Veronika ser på klokka ved siden av skolens lastebil, som er parkert på en rasteplass ved fjorden. Hunden Basse sitter ved siden av henne.">
     <p>Veronika kjører langtransport fra Sauda. Bli med henne gjennom uka, og lær når hun kan kjøre, når hun må hvile, og hva fartsskriveren skal vise. YSK modul 1, mål 1.3.</p>
   </header>
 
@@ -134,12 +135,12 @@ footer a{color:inherit}
 const VV = 'Statens vegvesen', AT = 'Forskrift om arbeidstid for sjåfører';
 // Fagstoff: t = tittel, p = punkter, k = kilde, bilde = [fil, alt-tekst, bredde, høyde] når bildet er klart.
 const FAG = [
-  { t: 'Hvem gjelder reglene for?', k: VV + ': Hvem er omfattet? · Forskrift om kjøre- og hviletid § 2 a', nytt: true, p: [
+  { t: 'Hvem gjelder reglene for?', k: VV + ': Hvem er omfattet? · Forskrift om kjøre- og hviletid § 2 a', nytt: true, bred: true, p: [
     'Godstransport der største tillatte masse, medregnet tilhenger, overstiger 3,5 tonn.',
     'Internasjonal godstransport og kabotasje: over 2,5 tonn siden 1. juli 2026.',
     '<b>Nytt fra 1. april 2027:</b> over 2,5 tonn også for godstransport i Norge. Da kommer mange varebiler med.',
     'Det finnes unntak, for eksempel for håndverkere som kjører eget verktøy og materialer. Sjekk alltid vilkårene.'] },
-  { t: 'Pausen', k: VV + ': Daglig kjøreperiode og pauser', p: [
+  { t: 'Pausen', bilde: ['bilder/pause-eller-arbeid.webp', 'To bilder av Veronika. Til venstre sitter hun på en benk med kaffe: det er pause. Til høyre trekker hun en pall med jekketralle: det er annet arbeid.', 1200, 675], k: VV + ': Daglig kjøreperiode og pauser', p: [
     'Etter høyst 4 timer og 30 minutter kjøring skal Veronika ha 45 minutter pause.',
     'Pausen kan deles i to: først minst 15 minutter, så minst 30 minutter. Rekkefølgen kan ikke byttes.',
     'Laster hun, vasker bilen eller fyller ut papirer, er det annet arbeid og ikke pause.',
@@ -163,7 +164,7 @@ const FAG = [
     'Høyst 60 timer i en enkelt uke, og høyst 48 timer i gjennomsnitt.',
     'Hvilepause senest etter 6 timers arbeid, selv om hun ikke har kjørt.',
     'Ventetid er arbeidstid når hun ikke vet på forhånd hvor lenge det varer. § 19 har unntak på visse vilkår.'] },
-  { t: 'Fartsskriveren og kontrollen', k: VV + ': Krav til fartsskriver og sjåførkort · Når fartsskriveren eller sjåførkortet ikke fungerer', p: [
+  { t: 'Fartsskriveren og kontrollen', bred: true, k: VV + ': Krav til fartsskriver og sjåførkort · Når fartsskriveren eller sjåførkortet ikke fungerer', p: [
     'Fire ting registreres hver for seg: kjøring, annet arbeid, tilgjengelighet, og pause eller hvile.',
     'Mange fartsskrivere går over til annet arbeid når bilen stanser. Veronika må selv stille den på hvile.',
     'Hun legger også inn landet hun starter og slutter i, og arbeid hun har gjort før hun kjører.',
@@ -191,7 +192,7 @@ function stokk(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { cons
 function kv(h, d) { try { if (window.Kvalitet) Kvalitet.logg('ysk', h, d); } catch (e) {} }
 function best(v) { try { if (v != null) localStorage.setItem(KEY, v); return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
 
-$('#fag').innerHTML = FAG.map(f => `<article class="kort${f.nytt ? ' nytt' : ''}">${f.bilde ? `<img src="${f.bilde[0]}" alt="${f.bilde[1]}" width="${f.bilde[2]}" height="${f.bilde[3]}" loading="lazy">` : ''}<h3>${f.t}</h3><ul>${f.p.map(p => `<li>${p}</li>`).join('')}</ul><p class="src">${f.k}</p></article>`).join('');
+$('#fag').innerHTML = FAG.map(f => `<article class="kort${f.nytt ? ' nytt' : ''}${f.bred ? ' bred' : ''}">${f.bilde ? `<img src="${f.bilde[0]}" alt="${f.bilde[1]}" width="${f.bilde[2]}" height="${f.bilde[3]}" loading="lazy">` : ''}<h3>${f.t}</h3><ul>${f.p.map(p => `<li>${p}</li>`).join('')}</ul><p class="src">${f.k}</p></article>`).join('');
 
 let kjor;
 function forside() {
