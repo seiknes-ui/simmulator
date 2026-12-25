@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kjøre- og hviletid – YSK</title>
+<meta name="description" content="Fagstoff og spørsmål om kjøre- og hviletid, arbeidstid og fartsskriver for yrkessjåfører.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: samme uttrykk som YSK-hylla. Bilde øverst, fagstoff i kort, så ett spørsmål om gangen. */
+:root{
+  --bg:#E8EBE9; --sheet:#F6F7F5; --ink:#17201D; --muted:#56625D; --line:#C7CFCB;
+  --accent:#D49500; --accent-soft:rgba(212,149,0,.16); --badge-ink:#1a1300;
+  --f-display:'Barlow Condensed','Arial Narrow',sans-serif;
+  --f-body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0F1312; --sheet:#161B1A; --ink:#E3E8E5; --muted:#95A19C; --line:#2A3230;
+    --accent:#F0B21A; --accent-soft:rgba(240,178,26,.14);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0F1312; --sheet:#161B1A; --ink:#E3E8E5; --muted:#95A19C; --line:#2A3230;
+  --accent:#F0B21A; --accent-soft:rgba(240,178,26,.14);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:calc(28px + env(safe-area-inset-top,0px)) calc(48px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header{display:grid;gap:8px;margin-bottom:30px}
+.back{justify-self:start;font-size:14px;font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:3px;margin-bottom:6px}
+.back:hover{text-decoration-thickness:2px}
+.back:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:2px}
+h1{font-family:var(--f-display);font-weight:700;font-size:clamp(34px,5vw,54px);text-transform:uppercase;line-height:.95;margin:0;letter-spacing:.01em;text-wrap:balance}
+h1 span{color:var(--accent)}
+header p{margin:0;color:var(--muted);max-width:62ch}
+
+:root{--ok:#1F7A45;--bad:#B3261E}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ok:#58C98A;--bad:#FF8A7E}}
+:root[data-theme="dark"]{--ok:#58C98A;--bad:#FF8A7E}
+body{font-size:16px}
+.wrap{max-width:980px}
+.hero{display:block;width:100%;height:auto;border-radius:4px;border:1px solid var(--line);margin:6px 0 10px}
+section{margin-top:44px}
+h2{font-family:var(--f-display);font-weight:700;font-size:32px;line-height:1.05;margin:0 0 6px;text-transform:uppercase}
+.intro{margin:0 0 16px;color:var(--muted);max-width:62ch}
+.tall{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:4px;overflow:hidden}
+.tall div{background:var(--sheet);padding:12px 14px}
+.tall b{display:block;font-family:var(--f-display);font-size:28px;line-height:1.1}
+.tall span{font-size:14px;color:var(--muted)}
+.fag{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:14px}
+.kort{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:18px}
+.kort h3{margin:0 0 8px;font-family:var(--f-display);font-size:24px;line-height:1.1}
+.kort ul{margin:0;padding-left:20px;display:grid;gap:7px}
+.kort .src{margin:12px 0 0;font-size:13px;color:var(--muted)}
+.kort img{display:block;width:100%;height:auto;border-radius:3px;margin-bottom:12px}
+.nytt{border-color:var(--accent);background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--sheet)}
+.btn{font:inherit;font-weight:600;cursor:pointer;display:inline-block;text-decoration:none;min-height:44px;padding:9px 18px;border-radius:4px;background:var(--ink);color:var(--sheet);border:1px solid var(--ink)}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:var(--badge-ink)}
+.btn.lys{background:transparent;color:var(--ink)}
+.btn:focus-visible,.alt:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.rad{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#quiz{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:20px}
+.nr{font-size:14px;color:var(--muted);margin:0 0 6px}
+.sp{font-size:19px;font-weight:600;line-height:1.4;margin:0 0 14px;max-width:62ch}
+.sp:focus{outline:none}
+.alts{display:grid;gap:9px}
+.alt{font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:48px;padding:11px 14px;background:var(--bg);border:2px solid var(--line);border-radius:4px}
+.alt:not([disabled]):hover{border-color:var(--ink)}
+.alt[disabled]{cursor:default}
+.alt.r{border-color:var(--ok)} .alt.f{border-color:var(--bad)}
+.alt b{display:block;font-size:13px} .alt.r b{color:var(--ok)} .alt.f b{color:var(--bad)}
+.fb{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);max-width:66ch}
+.fb p{margin:0 0 8px} .fb .dom{font-weight:600}
+.fb blockquote{margin:0 0 4px;font-style:italic} .fb .k{font-size:13px;color:var(--muted)}
+.res{font-family:var(--f-display);font-size:44px;font-weight:700;margin:0;line-height:1.1}
+footer{margin-top:44px;color:var(--muted);font-size:13px;max-width:72ch}
+footer a{color:inherit}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./">← YSK-modulene</a>
+    <h1>Kjøre- og <span>hviletid</span></h1>
+    <img class="hero" src="bilder/hviletid-header.webp" width="1493" height="573" alt="Veronika ser på klokka ved siden av en parkert lastebil på en rasteplass ved fjorden. Hunden Basse sitter ved siden av henne.">
+    <p>Veronika kjører langtransport fra Sauda. Bli med henne gjennom uka, og lær når hun kan kjøre, når hun må hvile, og hva fartsskriveren skal vise. YSK modul 1, mål 1.3.</p>
+  </header>
+
+  <section aria-labelledby="h-tall">
+    <h2 id="h-tall">Tallene du må kunne</h2>
+    <p class="intro">Hovedreglene for én sjåfør i bilen.</p>
+    <div class="tall">
+      <div><b>4 t 30 min</b><span>kjøring, så 45 min pause</span></div>
+      <div><b>9 timer</b><span>kjøring per dag, 10 timer inntil to ganger i uka</span></div>
+      <div><b>56 timer</b><span>kjøring per uke</span></div>
+      <div><b>90 timer</b><span>kjøring på to uker på rad</span></div>
+      <div><b>11 timer</b><span>døgnhvile, eller 3 + 9 timer</span></div>
+      <div><b>45 timer</b><span>ukehvile, senest etter seks døgn</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fag">
+    <h2 id="h-fag">Reglene, bit for bit</h2>
+    <p class="intro">Les kortene først, eller gå rett til spørsmålene.</p>
+    <div class="fag" id="fag"></div>
+  </section>
+
+  <section aria-labelledby="h-test">
+    <h2 id="h-test">Hva gjør Veronika?</h2>
+    <p class="intro">12 situasjoner. På den virkelige prøven må 85 prosent være riktig.</p>
+    <div id="quiz"></div>
+  </section>
+
+  <section aria-labelledby="h-uka">
+    <h2 id="h-uka">Planlegg uka hennes</h2>
+    <p class="intro">I Hviletidsuka tegner du en arbeidsuke slik fartsskriveren ser den, og retter feilene i planen.</p>
+    <a class="btn" href="hviletidsuka.html">Åpne Hviletidsuka</a>
+  </section>
+
+  <footer>Kilder: <a href="https://www.vegvesen.no/kjoretoy/yrkestransport/kjore-og-hviletid/">Statens vegvesen om kjøre- og hviletid</a>, <a href="https://lovdata.no/dokument/SF/forskrift/2007-07-02-877">forskrift om kjøre- og hviletid</a> og <a href="https://lovdata.no/dokument/SF/forskrift/2005-06-10-543">forskrift om arbeidstid for sjåfører</a>. Kontrollert 25. desember 2026. Reglene har flere unntak enn de som står her. Siden er laget for opplæring og erstatter ikke regelverket. Den husker resultatet på maskinen du bruker, og sender anonyme data om svarene til læreren når det er nett, uten navn.</footer>
+</div>
+<script src="../kvalitet/kvalitet.js"></script>
+<script>
+'use strict';
+const VV = 'Statens vegvesen', AT = 'Forskrift om arbeidstid for sjåfører';
+// Fagstoff: t = tittel, p = punkter, k = kilde, bilde = [fil, alt-tekst, bredde, høyde] når bildet er klart.
+const FAG = [
+  { t: 'Hvem gjelder reglene for?', k: VV + ': Hvem er omfattet? · Forskrift om kjøre- og hviletid § 2 a', nytt: true, p: [
+    'Godstransport der største tillatte masse, medregnet tilhenger, overstiger 3,5 tonn.',
+    'Internasjonal godstransport og kabotasje: over 2,5 tonn siden 1. juli 2026.',
+    '<b>Nytt fra 1. april 2027:</b> over 2,5 tonn også for godstransport i Norge. Da kommer mange varebiler med.',
+    'Det finnes unntak, for eksempel for håndverkere som kjører eget verktøy og materialer. Sjekk alltid vilkårene.'] },
+  { t: 'Pausen', k: VV + ': Daglig kjøreperiode og pauser', p: [
+    'Etter høyst 4 timer og 30 minutter kjøring skal Veronika ha 45 minutter pause.',
+    'Pausen kan deles i to: først minst 15 minutter, så minst 30 minutter. Rekkefølgen kan ikke byttes.',
+    'Laster hun, vasker bilen eller fyller ut papirer, er det annet arbeid og ikke pause.',
+    'Etter hele pausen starter en ny kjøreperiode.'] },
+  { t: 'Døgnet', k: VV + ': Daglig kjøreperiode og pauser · Døgnhvil', p: [
+    'Høyst 9 timer kjøring. Inntil to ganger i uka kan det bli 10 timer.',
+    'Døgnhvilen er minst 11 timer sammenhengende, eller delt i minst 3 og så minst 9 timer.',
+    'Den kan reduseres til 9 timer høyst tre ganger mellom to ukehviler.',
+    'Hvilen må være ferdig innen 24 timer etter at forrige døgn- eller ukehvile sluttet. Tell derfor fra da hun startet arbeidet, ikke fra da hun begynte å kjøre.',
+    'Døgnhvilen kan tas i bilen når den står i ro og har gode nok sovemuligheter.',
+    'Er de to sjåfører i bilen, er kravet minst 9 timer hvile i løpet av 30 timer.'] },
+  { t: 'Uka', k: VV + ': Ukentlige kjøreperioder · Ukehvil', p: [
+    'Høyst 56 timer kjøring i en uke, og høyst 90 timer på to uker på rad. Uka går fra mandag kl. 00 til søndag kl. 24.',
+    'Ukehvilen er minst 45 timer og skal starte senest seks døgn etter forrige ukehvile.',
+    'Annenhver uke kan den reduseres til minst 24 timer. Timene som mangler, tas igjen samlet sammen med en hvile på minst 9 timer, innen utgangen av den tredje uka etter.',
+    'Vanlig ukehvile kan <b>ikke</b> tas i bilen. Redusert ukehvile kan det.',
+    'Internasjonal godstransport har en egen regel om fire uker.'] },
+  { t: 'Arbeidstiden', k: AT + ' §§ 5, 12, 13 og 15', p: [
+    'Arbeidstid er mer enn kjøring: lasting, lossing, vask, vedlikehold og papirarbeid teller også.',
+    'Samlet arbeidstid er høyst 13 timer i løpet av 24 timer, og høyst 10 timer hvis det blir utført nattarbeid (mellom kl. 21 og 06).',
+    'Høyst 60 timer i en enkelt uke, og høyst 48 timer i gjennomsnitt.',
+    'Hvilepause senest etter 6 timers arbeid, selv om hun ikke har kjørt.',
+    'Ventetid er arbeidstid når hun ikke vet på forhånd hvor lenge det varer. § 19 har unntak på visse vilkår.'] },
+  { t: 'Fartsskriveren og kontrollen', k: VV + ': Krav til fartsskriver og sjåførkort · Når fartsskriveren eller sjåførkortet ikke fungerer', p: [
+    'Fire ting registreres hver for seg: kjøring, annet arbeid, tilgjengelighet, og pause eller hvile.',
+    'Mange fartsskrivere går over til annet arbeid når bilen stanser. Veronika må selv stille den på hvile.',
+    'Hun legger også inn landet hun starter og slutter i, og arbeid hun har gjort før hun kjører.',
+    'I kontroll skal hun kunne vise data for i dag og de siste 56 dagene.',
+    'Virker ikke sjåførkortet, tar hun utskrifter, skriver på navn og kortnummer og signerer.'] }
+];
+// Spørsmål: det første alternativet er riktig og stokkes ved visning. c = ordrett sitat fra kilden.
+const QS = [
+  { id: 'kh1', q: 'Veronika har kjørt 2 timer, tatt 15 minutter pause og kjørt 2 timer og 30 minutter til. Hvor lang må pausen hennes minst være nå?', o: ['30 minutter', '15 minutter', '45 minutter', '60 minutter'], f: 'Hun har kjørt 4 t 30 min. De første 15 minuttene teller som del én av pausen, så hun mangler 30.', k: VV + ': Daglig kjøreperiode og pauser', c: 'Ved behov kan pausen deles i to, den første på 15 minutter og den siste på 30 minutter.' },
+  { id: 'kh2', q: 'Veronika kjører 2 timer, tar 30 minutter pause, kjører 2 timer og 30 minutter og tar 15 minutter pause. Kan hun starte en ny kjøreperiode?', o: ['Nei, den siste delen av pausen må være på minst 30 minutter', 'Ja, pausene er på 45 minutter til sammen', 'Nei, pausen kan ikke deles når hun kjører alene', 'Ja, rekkefølgen er fri så lenge begge er over 10 minutter'], f: 'Rekkefølgen er 15 + 30. Når den siste pausen bare er 15 minutter, er ikke kravet oppfylt.', k: VV + ': Daglig kjøreperiode og pauser', c: 'Deler du pausen kan lengden ikke byttes om – den siste må alltid være på 30 minutter.' },
+  { id: 'kh3', q: 'Etter 4 timer og 30 minutter kjøring står bilen stille i 45 minutter hos kunden. Veronika losser paller i 20 av dem. Har hun hatt godkjent pause?', o: ['Nei, lossingen er annet arbeid og ikke pause', 'Ja, bilen har stått stille i 45 minutter', 'Ja, lossing kan regnes med når den er under 30 minutter', 'Nei, pausen må alltid tas på en rasteplass'], f: 'Pausen skal brukes til hvile. Det hjelper ikke at bilen står. Hun må ha en ny pause før hun kjører videre.', k: VV + ': Daglig kjøreperiode og pauser', c: 'Pausen på 45 minutter får ikke benyttes til annet arbeid, du skal hvile.' },
+  { id: 'kh4', q: 'Veronika kjørte 10 timer både mandag og tirsdag. Hvor mange timer kan hun høyst kjøre onsdag samme uke?', o: ['9 timer', '10 timer', '8 timer', '11 timer'], f: 'De to dagene med 10 timer er brukt opp. Resten av uka gjelder 9 timer.', k: VV + ': Daglig kjøreperiode og pauser', c: 'Inntil to ganger i uka kan daglig kjøretid utvides til ti timer.' },
+  { id: 'kh5', q: 'Forrige uke kjørte Veronika 50 timer. Hvor mange timer kan hun høyst kjøre denne uka?', o: ['40 timer', '56 timer', '45 timer', '48 timer'], f: 'To uker på rad kan ikke bli mer enn 90 timer: 90 − 50 = 40. Grensen på 56 timer hjelper ikke når forrige uke var lang.', k: VV + ': Ukentlige kjøreperioder', c: 'Kjører du to uker på rad kan total kjøretid ikke overstige 90 timer' },
+  { id: 'kh6', q: 'Veronika er alene i bilen. Hun er ferdig med døgnhvilen og starter arbeidet tirsdag kl. 06. Hun vil ta 11 timer sammenhengende døgnhvile. Når må hvilen senest starte?', o: ['Tirsdag kl. 19', 'Tirsdag kl. 21', 'Tirsdag kl. 17', 'Tirsdag kl. 23'], f: 'De 24 timene går ut onsdag kl. 06. Elleve timer før det er kl. 19. Med redusert hvile på 9 timer ville det vært kl. 21.', k: VV + ': Døgnhvil', c: 'Lengden på døgnhvilen er den hvilen som er innenfor 24-timersperioden fra avslutningen av forrige døgn- eller ukehvile.' },
+  { id: 'kh7', q: 'Veronika skal ta vanlig ukehvile på 45 timer. Bilen har god køye og står på en rolig rasteplass. Kan hun ta hvilen i bilen?', o: ['Nei, vanlig ukehvile kan ikke tas i kjøretøyet', 'Ja, når bilen står i ro og har god køye', 'Ja, når arbeidsgiveren har godkjent det skriftlig', 'Nei, hun kan aldri ta noen form for hvile i bilen'], f: 'Døgnhvile og redusert ukehvile kan tas i bilen når den står i ro og har gode nok sovemuligheter. Vanlig ukehvile kan ikke det.', k: VV + ': Ukehvil', c: 'Vanlig ukehvil kan ikke tas i kjøretøyet.' },
+  { id: 'kh8', q: 'Veronika tar en redusert ukehvile på 30 timer på en tur i Norge. Hva må hun gjøre med timene som mangler?', o: ['Ta igjen 15 timer samlet, innen utgangen av den tredje uka etter', 'Ta igjen 15 timer fordelt på flere dager i den neste uka', 'Ta igjen 6 timer samlet, innen utgangen av den tredje uka etter', 'Ingenting, for ukehvilen var lengre enn 24 timer'], f: '45 − 30 = 15 timer. De tas samlet, sammen med en hvile på minst 9 timer.', k: VV + ': Ukehvil', c: 'Den delen av ukehvilen som ikke er tatt må du ta samlet i forbindelse med en hvil på minst 9 timer' },
+  { id: 'kh9', q: 'Veronika blir stoppet i kontroll. Hvilke kjøre- og hviletidsdata skal hun kunne vise?', o: ['I dag og de siste 56 dagene', 'I dag og de siste 28 dagene', 'I dag og de siste 7 dagene', 'Bare dagen i dag'], f: 'Kravet har vært 56 dager siden 31. desember 2024, både i Norge og i utlandet. Før det var det kortere, så eldre lærebøker kan ha feil tall.', k: VV + ': Nye krav til fartsskriver', c: 'Fra 31. desember 2024 må du som sjåfør kunne vise kjøre- og hviletidsdata for i dag og de siste 56 dagene.' },
+  { id: 'kh10', q: 'Et firma kjører møbler for kunder, bare i Norge, med en dieselvarebil. Største tillatte masse er 3 200 kg, og sjåføren kjører hele dagen. Fra når gjelder kjøre- og hviletidsreglene for denne kjøringen?', o: ['1. april 2027', '1. juli 2026', '1. januar 2028', 'Aldri, for grensen er 3 500 kg'], f: '1. juli 2026 gjaldt internasjonal transport og kabotasje. For transport i Norge er datoen 1. april 2027.', k: 'Forskrift om kjøre- og hviletid § 2 a (i kraft 1. april 2027)', c: 'overstiger 2 500 kg, skal fra 1. april 2027 være omfattet av forordning (EF) nr. 561/2006' },
+  { id: 'kh11', q: 'Veronika skal kjøre og losse fra kl. 15 og utover kvelden, også etter kl. 21. Ingen unntak er avtalt. Hvor lang kan den samlede arbeidstiden høyst være i løpet av 24 timer?', o: ['10 timer', '13 timer', '9 timer', '16 timer'], f: 'Arbeid mellom kl. 21 og 06 er nattarbeid, og da er grensen 10 timer. Uten nattarbeid er den 13 timer.', k: AT + ' § 12', c: 'Hvis det blir utført nattarbeid, skal daglig samlet arbeidstid ikke overstige 10 timer i løpet av 24 timer.' },
+  { id: 'kh12', q: 'Midt på turen slutter sjåførkortet å virke. Hva gjør Veronika for å dokumentere kjøringen?', o: ['Tar utskrifter fra fartsskriveren, skriver på navn og kortnummer og signerer', 'Kjører videre og ber kontoret skrive en bekreftelse når hun kommer hjem', 'Låner sjåførkortet til en kollega til hun har fått et nytt kort', 'Tar bilde av displayet hver gang hun stopper, og sender det til sjefen'], f: 'Kortet er personlig, så hun kan aldri låne et annet. Et kort som ikke virker, leveres inn på en trafikkstasjon så hun kan få nytt.', k: VV + ': Når fartsskriveren eller sjåførkortet ikke fungerer', c: 'skal du ta utskrifter fra fartskriveren, notere navn og fører-/sjåførkortnummer på utskriftene, og signere dem' }
+];
+const $ = s => document.querySelector(s), esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const KEY = 'ysk-hviletid-v1', KRAV = .85;
+function stokk(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function kv(h, d) { try { if (window.Kvalitet) Kvalitet.logg('ysk', h, d); } catch (e) {} }
+function best(v) { try { if (v != null) localStorage.setItem(KEY, v); return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
+
+$('#fag').innerHTML = FAG.map(f => `<article class="kort${f.nytt ? ' nytt' : ''}">${f.bilde ? `<img src="${f.bilde[0]}" alt="${f.bilde[1]}" width="${f.bilde[2]}" height="${f.bilde[3]}" loading="lazy">` : ''}<h3>${f.t}</h3><ul>${f.p.map(p => `<li>${p}</li>`).join('')}</ul><p class="src">${f.k}</p></article>`).join('');
+
+let kjor;
+function forside() {
+  const b = best();
+  $('#quiz').innerHTML = `<p class="sp">${b ? `Beste resultat: ${b} av ${QS.length}.` : 'Klar? Du får forklaring og kilde etter hvert svar.'}</p><button class="btn" id="start">${b ? 'Prøv igjen' : 'Start'}</button>`;
+  $('#start').onclick = () => start(QS, true);
+}
+function start(sett, full) { kjor = { qs: stokk(sett), i: 0, feil: [], full }; if (full) kv('start', { k: 'hviletid-kurs' }); vis(); }
+function vis() {
+  const q = kjor.qs[kjor.i], alt = stokk(q.o.map((t, i) => ({ t, r: i === 0 })));
+  $('#quiz').innerHTML = `<p class="nr">Spørsmål ${kjor.i + 1} av ${kjor.qs.length}</p><p class="sp" tabindex="-1">${esc(q.q)}</p><div class="alts">${alt.map((a, i) => `<button class="alt" data-i="${i}">${esc(a.t)}</button>`).join('')}</div><div aria-live="polite" id="fb"></div>`;
+  $('.sp').focus({ preventScroll: true });
+  document.querySelectorAll('.alt').forEach(b => b.onclick = () => svar(q, alt, +b.dataset.i));
+}
+function svar(q, alt, n) {
+  const ok = alt[n].r, siste = kjor.i === kjor.qs.length - 1;
+  if (!ok) kjor.feil.push(q);
+  kv(ok ? 'riktig' : 'feil', { k: q.id, t: q.q, a: ok ? '' : alt[n].t, m: '1.3' });
+  document.querySelectorAll('.alt').forEach((b, i) => {
+    b.disabled = true;
+    if (alt[i].r) { b.classList.add('r'); b.insertAdjacentHTML('afterbegin', '<b>✓ Riktig svar</b>'); }
+    else if (i === n) { b.classList.add('f'); b.insertAdjacentHTML('afterbegin', '<b>✗ Ditt svar</b>'); }
+  });
+  $('#fb').innerHTML = `<div class="fb"><p class="dom">${ok ? 'Riktig.' : 'Ikke riktig.'}</p><p>${esc(q.f)}</p><blockquote>«${esc(q.c)}»</blockquote><p class="k">${esc(q.k)}</p><button class="btn" id="neste">${siste ? 'Se resultatet' : 'Neste spørsmål'}</button></div>`;
+  $('#neste').onclick = () => { if (siste) resultat(); else { kjor.i++; vis(); $('#quiz').scrollIntoView({ block: 'start' }); } };
+  $('#neste').focus({ preventScroll: true });
+}
+function resultat() {
+  const n = kjor.qs.length, r = n - kjor.feil.length, ok = r / n >= KRAV;
+  if (kjor.full) { if (r > best()) best(r); kv('fullfort', { k: 'hviletid-kurs', a: r + ' av ' + n }); }
+  $('#quiz').innerHTML = `<p class="res" tabindex="-1">${r} av ${n} riktige</p><p>${!kjor.full ? (kjor.feil.length ? 'Noen sitter ikke ennå. Les kortene over og prøv igjen.' : 'Nå kan du dem også.') : ok ? 'Over 85 prosent. Det holder til bestått på en slik prøve.' : `Du trenger ${Math.ceil(n * KRAV)} riktige for å komme over 85 prosent. Øv på dem du bommet på.`}</p><div class="rad">${kjor.feil.length ? '<button class="btn" id="ov">Øv på feilene</button>' : ''}<button class="btn lys" id="om">Ta alle på nytt</button></div>`;
+  $('.res').focus({ preventScroll: true });
+  const f = kjor.feil; if (f.length) $('#ov').onclick = () => start(f, false);
+  $('#om').onclick = () => start(QS, true);
+}
+forside();
+</script>
+</body>
+</html>
