@@ -63,6 +63,7 @@ h2{font-family:var(--f-display);font-weight:700;font-size:32px;line-height:1.05;
 .kort .src{margin:12px 0 0;font-size:13px;color:var(--muted)}
 .kort img{display:block;width:100%;height:auto;border-radius:3px;margin-bottom:12px}
 .bred{grid-column:1/-1}
+@media (min-width:760px){.med-bilde{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}.med-bilde img{margin:0}}
 .nytt{border-color:var(--accent);background:linear-gradient(var(--accent-soft),var(--accent-soft)),var(--sheet)}
 .btn{font:inherit;font-weight:600;cursor:pointer;display:inline-block;text-decoration:none;min-height:44px;padding:9px 18px;border-radius:4px;background:var(--ink);color:var(--sheet);border:1px solid var(--ink)}
 .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--badge-ink)}
@@ -140,19 +141,19 @@ const FAG = [
     'Internasjonal godstransport og kabotasje: over 2,5 tonn siden 1. juli 2026.',
     '<b>Nytt fra 1. april 2027:</b> over 2,5 tonn også for godstransport i Norge. Da kommer mange varebiler med.',
     'Det finnes unntak, for eksempel for håndverkere som kjører eget verktøy og materialer. Sjekk alltid vilkårene.'] },
-  { t: 'Pausen', bilde: ['bilder/pause-eller-arbeid.webp', 'To bilder av Veronika. Til venstre sitter hun på en benk med kaffe: det er pause. Til høyre trekker hun en pall med jekketralle: det er annet arbeid.', 1200, 675], k: VV + ': Daglig kjøreperiode og pauser', p: [
+  { t: 'Pausen', bred: true, bilde: ['bilder/pause-eller-arbeid.webp', 'To bilder av Veronika. Til venstre sitter hun på en benk med kaffe: det er pause. Til høyre trekker hun en pall med jekketralle: det er annet arbeid.', 1200, 675], k: VV + ': Daglig kjøreperiode og pauser', p: [
     'Etter høyst 4 timer og 30 minutter kjøring skal Veronika ha 45 minutter pause.',
     'Pausen kan deles i to: først minst 15 minutter, så minst 30 minutter. Rekkefølgen kan ikke byttes.',
     'Laster hun, vasker bilen eller fyller ut papirer, er det annet arbeid og ikke pause.',
     'Etter hele pausen starter en ny kjøreperiode.'] },
-  { t: 'Døgnet', k: VV + ': Daglig kjøreperiode og pauser · Døgnhvil', p: [
+  { t: 'Døgnet', bred: true, k: VV + ': Daglig kjøreperiode og pauser · Døgnhvil', p: [
     'Høyst 9 timer kjøring. Inntil to ganger i uka kan det bli 10 timer.',
     'Døgnhvilen er minst 11 timer sammenhengende, eller delt i minst 3 og så minst 9 timer.',
     'Den kan reduseres til 9 timer høyst tre ganger mellom to ukehviler.',
     'Hvilen må være ferdig innen 24 timer etter at forrige døgn- eller ukehvile sluttet. Tell derfor fra da hun startet arbeidet, ikke fra da hun begynte å kjøre.',
     'Døgnhvilen kan tas i bilen når den står i ro og har gode nok sovemuligheter.',
     'Er de to sjåfører i bilen, er kravet minst 9 timer hvile i løpet av 30 timer.'] },
-  { t: 'Uka', k: VV + ': Ukentlige kjøreperioder · Ukehvil', p: [
+  { t: 'Uka', bred: true, bilde: ['bilder/vanlig-ukehvile.webp', 'Veronika sover i en lenestol foran vedovnen hjemme. Gjennom vinduet ser vi lastebilen parkert og tom: vanlig ukehvile tas utenfor bilen.', 1200, 675], k: VV + ': Ukentlige kjøreperioder · Ukehvil', p: [
     'Høyst 56 timer kjøring i en uke, og høyst 90 timer på to uker på rad. Uka går fra mandag kl. 00 til søndag kl. 24.',
     'Ukehvilen er minst 45 timer og skal starte senest seks døgn etter forrige ukehvile.',
     'Annenhver uke kan den reduseres til minst 24 timer. Timene som mangler, tas igjen samlet sammen med en hvile på minst 9 timer, innen utgangen av den tredje uka etter.',
@@ -164,7 +165,7 @@ const FAG = [
     'Høyst 60 timer i en enkelt uke, og høyst 48 timer i gjennomsnitt.',
     'Hvilepause senest etter 6 timers arbeid, selv om hun ikke har kjørt.',
     'Ventetid er arbeidstid når hun ikke vet på forhånd hvor lenge det varer. § 19 har unntak på visse vilkår.'] },
-  { t: 'Fartsskriveren og kontrollen', bred: true, k: VV + ': Krav til fartsskriver og sjåførkort · Når fartsskriveren eller sjåførkortet ikke fungerer', p: [
+  { t: 'Fartsskriveren og kontrollen', k: VV + ': Krav til fartsskriver og sjåførkort · Når fartsskriveren eller sjåførkortet ikke fungerer', p: [
     'Fire ting registreres hver for seg: kjøring, annet arbeid, tilgjengelighet, og pause eller hvile.',
     'Mange fartsskrivere går over til annet arbeid når bilen stanser. Veronika må selv stille den på hvile.',
     'Hun legger også inn landet hun starter og slutter i, og arbeid hun har gjort før hun kjører.',
@@ -192,7 +193,7 @@ function stokk(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { cons
 function kv(h, d) { try { if (window.Kvalitet) Kvalitet.logg('ysk', h, d); } catch (e) {} }
 function best(v) { try { if (v != null) localStorage.setItem(KEY, v); return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } }
 
-$('#fag').innerHTML = FAG.map(f => `<article class="kort${f.nytt ? ' nytt' : ''}${f.bred ? ' bred' : ''}">${f.bilde ? `<img src="${f.bilde[0]}" alt="${f.bilde[1]}" width="${f.bilde[2]}" height="${f.bilde[3]}" loading="lazy">` : ''}<h3>${f.t}</h3><ul>${f.p.map(p => `<li>${p}</li>`).join('')}</ul><p class="src">${f.k}</p></article>`).join('');
+$('#fag').innerHTML = FAG.map(f => `<article class="kort${f.nytt ? ' nytt' : ''}${f.bred ? ' bred' : ''}${f.bilde ? ' med-bilde' : ''}">${f.bilde ? `<img src="${f.bilde[0]}" alt="${f.bilde[1]}" width="${f.bilde[2]}" height="${f.bilde[3]}" loading="lazy">` : ''}<div><h3>${f.t}</h3><ul>${f.p.map(p => `<li>${p}</li>`).join('')}</ul><p class="src">${f.k}</p></div></article>`).join('');
 
 let kjor;
 function forside() {
