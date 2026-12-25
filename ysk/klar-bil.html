@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Klar bil – YSK</title>
+<meta name="description" content="Fagstoff og spørsmål om daglig kontroll, dekk, kjetting og varselutstyr for yrkessjåfører.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kurs.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="./">← YSK-modulene</a>
+    <h1>Klar <span>bil</span></h1>
+    <p>André skal ut på tur en vintermorgen. Bli med rundt bilen, og lær hva du må sjekke, hvilke dekk som er lovlige, og hvor mange kjettinger du må ha med. YSK modul 1 og 2, mål 1.4, 1.5 og 2.8.</p>
+  </header>
+
+  <section aria-labelledby="h-tall">
+    <h2 id="h-tall">Tallene du må kunne</h2>
+    <p class="intro">Tallene gjelder lastebil og tilhenger med tillatt totalvekt over 3 500 kg. Nordland, Troms og Finnmark har andre datoer for 5 mm.</p>
+    <div class="tall">
+      <div><b>5 mm</b><span>mønster fra 1. november til søndagen etter 2. påskedag</span></div>
+      <div><b>1,6 mm</b><span>mønster resten av året</span></div>
+      <div><b>15.11–31.3.</b><span>er vinterdekk påbudt</span></div>
+      <div><b>3 kjettinger</b><span>minst på bil uten tung tilhenger</span></div>
+      <div><b>7 kjettinger</b><span>minst på vogntog med tvillinghjul på drivakselen</span></div>
+      <div><b>150 meter</b><span>til varseltrekanten, om mulig</span></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-fag">
+    <h2 id="h-fag">Reglene, bit for bit</h2>
+    <p class="intro">Les kortene først, eller gå rett til spørsmålene.</p>
+    <div class="fag" id="fag"></div>
+  </section>
+
+  <section aria-labelledby="h-test">
+    <h2 id="h-test">Hva gjør André?</h2>
+    <p class="intro">12 situasjoner. På den virkelige prøven må 85 prosent være riktig.</p>
+    <div id="quiz"></div>
+  </section>
+
+  <section aria-labelledby="h-lab">
+    <h2 id="h-lab">Prøv det selv</h2>
+    <p class="intro">I Kontrollrunden går du rundt bilen og finner det som må ordnes før avgang. Du får en ny bil og en ny dato hver gang.</p>
+    <div class="rad"><a class="btn" href="kontrollrunden.html">Åpne Kontrollrunden</a></div>
+  </section>
+
+  <footer>Kilder: <a href="https://lovdata.no/dokument/SF/forskrift/1990-01-25-92">forskrift om bruk av kjøretøy</a>, <a href="https://lovdata.no/dokument/NL/lov/1965-06-18-4">vegtrafikkloven</a>, <a href="https://lovdata.no/dokument/SF/forskrift/2017-10-13-1615">forskrift om kontroll av kjøretøy langs veg</a>, <a href="https://lovdata.no/dokument/SF/forskrift/2004-10-01-1339">trafikkopplæringsforskriften</a> og <a href="https://lovdata.no/dokument/SF/forskrift/2021-03-26-963">gebyrforskriften</a>. Se også <a href="https://www.vegvesen.no/kjoretoy/yrkestransport/dekk-og-kjetting/">Statens vegvesen om dekk og kjetting</a>. Kontrollert 25. desember 2026. Følg alltid instruksjonsboka og sjekklista for bilen du kjører. Kjettinger må du øve på å legge på i praksis. Siden husker resultatet på maskinen du bruker, og sender anonyme data om svarene til læreren når det er nett, uten navn.</footer>
+</div>
+<script src="../kvalitet/kvalitet.js"></script>
+<script src="kurs.js"></script>
+<script>
+'use strict';
+const BK = 'Forskrift om bruk av kjøretøy', VTL = 'Vegtrafikkloven', TO = 'Trafikkopplæringsforskriften';
+// Fagstoff: t = tittel, p = punkter, k = kilde, bilde = [fil, alt-tekst, bredde, høyde] når bildet er klart.
+const FAG = [
+  { t: 'Hvem har ansvaret?', k: VTL + ' §§ 23 og 36 · Forskrift om kontroll av kjøretøy langs veg §§ 3 og 16', p: [
+    'Føreren skal før turen forsikre seg om at bilen er i forsvarlig og forskriftsmessig stand. Det gjelder også når bilen kommer rett fra verkstedet.',
+    'Ansvaret varer hele turen. Er bilen ikke lenger i forsvarlig stand, skal den stå til feilen er rettet.',
+    'Eieren skal sørge for at bilen ikke brukes når den ikke er i forsvarlig stand.',
+    'I en kontroll kan du få bruksforbud til feilen er rettet. Ha kontrollseddelen fra siste periodiske kontroll og rapporten fra siste kontroll langs veg tilgjengelig i bilen.'] },
+  { t: 'Runden rundt bilen', k: TO + ' §§ 19-3 og 20-3 · ' + BK + ' § 1-3', p: [
+    '<b>Foran og inne:</b> frie ruter og speil, styring og varsellamper.',
+    '<b>Motor:</b> smøring og kjøling.',
+    '<b>Hjul:</b> dekk, mønster og tegn på varmgang i hjullagrene.',
+    '<b>Bremser:</b> kontrollpunktene og alarmene.',
+    '<b>Lys:</b> alle påbudte lys virker og er synlige.',
+    '<b>Henger:</b> koplingen og forbindelsen mellom bil og henger.',
+    'Avgjør til slutt hva som må ordnes før du kjører. Følg sjekklista for bilen din.'] },
+  { t: 'Mønsterdybde', k: BK + ' § 1-4 (2)', p: [
+    'Minst 5 mm fra 1. november til og med første søndag etter 2. påskedag. Ellers minst 1,6 mm.',
+    'I Nordland, Troms og Finnmark gjelder 5 mm fra 16. oktober til og med 30. april.',
+    'Mål i hovedrillene, i de midterste tre firedelene av slitebanen, og rundt hele dekket. Ikke mål på slitasjevarslerne.',
+    'Kravet på 3 mm gjelder biler inntil 3 500 kg og bobiler inntil 7 500 kg.'] },
+  { t: 'Vinterdekk', k: BK + ' § 1-4 (1) og (3)', p: [
+    'Påbudt på tung bil og tung tilhenger fra 15. november til og med 31. mars, i hele landet.',
+    'Drivaksler og fremre styreaksler: dekk med alpesymbolet (3PMSF).',
+    'Andre aksler og tilhengeren: M+S eller alpesymbolet.',
+    'Noen kjøretøy er unntatt, blant annet mobilkraner og biler i anleggsarbeid.',
+    'Rett merking er ikke nok alene. Du må ha godt nok veggrep på det føret du kjører på.'] },
+  { t: 'Hvor mange kjettinger?', bred: true, k: BK + ' § 1-4 (5) nr. 2 og 3', p: [
+    '<b>Bil uten tung tilhenger:</b> minst tre. Én passer forhjul, og to passer drivhjul.',
+    '<b>Vogntog med tvillinghjul på drivakselen:</b> minst sju. Én til forhjul, fire til drivhjul og to til tilhengeren.',
+    '<b>Vogntog med enkle drivhjul eller dobbeltkjetting:</b> minst fem. Én til forhjul, to til drivakselen og to til tilhengeren.',
+    'Automatiske kjettingslynger på drivhjulene erstatter to kjettinger når bilen har tvillinghjul på drivakselen.',
+    'De skal være med i hele perioden med 5 mm-kravet, også når vegen er bar. Ellers i året skal de være med når du kan vente snø eller is.',
+    'Kjettingene skal være av metall, passe til hjulene og alltid ha kontakt med vegen.'] },
+  { t: 'Når er kjetting og pigger lov?', k: BK + ' § 1-4 (4) og (5)', p: [
+    'Fra første mandag etter 2. påskedag til og med 31. oktober er det forbudt å bruke dem, om ikke føret gjør det nødvendig. I 2027 starter forbudet 5. april.',
+    'I Nordland, Troms og Finnmark gjelder forbudet fra 1. mai til og med 15. oktober.',
+    'Har en tung bil piggdekk, skal det være piggdekk på hjulene på samme aksel. Med tvillinghjul er det nok med ett piggdekk på hver side.'] },
+  { t: 'Når bilen stopper', k: BK + ' §§ 1-5 og 1-6', p: [
+    'Ha med varseltrekant og refleksvest. Vesten skal ligge lett tilgjengelig for føreren og passe i størrelsen.',
+    'Ta på vesten når du er utenfor bilen ved nødstans langs veg.',
+    'Står bilen til fare eller hinder, og kan den ikke flyttes straks, skal du varsle de andre. Sett trekanten i god avstand, om mulig minst 150 meter unna.',
+    'Regelen om brannslokker i § 1-5 gjelder blant annet buss, ikke vanlig lastebil. For farlig gods gjelder egne regler, se ADR-kurset.'] },
+  { t: 'Hva koster det?', bred: true, k: 'Gebyrforskriften § 9', p: [
+    'Bil over 7 500 kg: 2 000 kroner for hvert dekk med for lite mønster eller uten påbudt vinterdekk.',
+    'Bil over 7 500 kg: 1 200 kroner for hver kjetting som mangler. Trekker den en tilhenger over 3 500 kg, er det 1 500 kroner for hver.',
+    'Bilen kan også få bruksforbud når veggrepet ikke er godt nok (vegtrafikkloven § 36).'] }
+];
+// Spørsmål: det første alternativet er riktig og stokkes ved visning. c = ordrett sitat fra kilden, m = mål.
+const QS = [
+  { id: 'kb1', m: '1.5', q: 'Verkstedet leverer lastebilen om morgenen og sier at alt er kontrollert. André skal rett ut på tur. Hva må André gjøre?', o: ['Ta sin egen kontroll av bilen før avgang', 'Kjøre, for verkstedet har overtatt ansvaret', 'Be verkstedet om en skriftlig garanti og så kjøre', 'Ta kontrollen ved første pause på turen'], f: 'Føreren skal forsikre seg om at bilen er i orden før kjøringen begynner. At andre har sett på den, fritar ikke for det.', k: VTL + ' § 23', c: 'Før kjøringen begynner, skal føreren forvisse seg om at kjøretøyet er i forsvarlig og forskriftsmessig stand' },
+  { id: 'kb2', m: '1.5', q: 'André tar pause og hører at det lekker luft ved et hjul. Varsellampa for lavt bremsetrykk lyser. Det er 20 minutter igjen til kunden. Hva er riktig?', o: ['La bilen stå, og få feilen rettet før turen fortsetter', 'Kjøre rolig til kunden og melde fra når lasten er levert', 'Kjøre videre, for bilen var i orden ved avgang', 'Kjøre til kunden og bare bruke motorbremsen'], f: 'Bilen skal være i forsvarlig stand hele turen, ikke bare ved avgang. Med luftlekkasje og for lavt trykk kan du ikke stole på bremsene.', k: VTL + ' § 23', c: 'Han skal sørge for at kjøretøyet også under bruken er i forsvarlig stand og forsvarlig lastet.' },
+  { id: 'kb3', m: '1.4', q: 'Det er 20. januar i Sauda. André måler 4,6 mm mønster på drivhjulene til en lastebil på 18 tonn. Er dekkene lovlige?', o: ['Nei, kravet er minst 5 mm', 'Ja, kravet er minst 3 mm', 'Ja, kravet er minst 1,6 mm', 'Nei, kravet er minst 8 mm'], f: 'Om vinteren er kravet 5 mm for kjøretøy over 3 500 kg. Kravet på 3 mm gjelder lettere biler.', k: BK + ' § 1-4 (2) nr. 1 b', c: 'For kjøretøy med tillatt totalvekt over 3 500 kg: Minst 5 mm.' },
+  { id: 'kb4', m: '1.4', q: 'André måler mønsteret på et dekk. Midt på er det 4,5 mm i hovedrillene. Helt ytterst på kanten er det 6 mm. Hvilket mål gjelder?', o: ['4,5 mm, for det er målt midt på slitebanen', '6 mm, for det dypeste målet gjelder', '5,25 mm, for gjennomsnittet gjelder', '6 mm, for det skal måles på kanten'], f: 'Mønsteret skal måles i hovedrillene i den midterste delen av slitebanen, og rundt hele dekket.', k: BK + ' § 1-4 (2) nr. 2', c: 'Mønsterdybde måles i hovedrillene i de midterste ¾ av slitebanens bredde og rundt dekkets omkrets' },
+  { id: 'kb5', m: '1.4', q: 'Det er 29. april, og André skal kjøre lastebil i Bodø. Dekkene har 4 mm mønster. Er det lovlig?', o: ['Nei, i Nordland gjelder kravet på 5 mm til og med 30. april', 'Ja, vinterkravet er slutt uka etter påske i hele landet', 'Ja, vinterkravet er slutt 31. mars i hele landet', 'Nei, i Nordland gjelder kravet på 5 mm hele året'], f: 'Nordland, Troms og Finnmark har faste datoer: 16. oktober til og med 30. april. I resten av landet følger slutten påsken.', k: BK + ' § 1-4 (2) nr. 1 b', c: 'I Nordland, Troms og Finnmark fra og med 16. oktober til og med 30. april' },
+  { id: 'kb6', m: '1.4', q: 'Det er 10. desember. Lastebilen har 9 mm mønster på alle dekk. Framdekkene er merket M+S, men mangler alpesymbolet. Kan André kjøre på offentlig veg?', o: ['Nei, fremre styreaksel må ha dekk med alpesymbolet', 'Ja, M+S er nok på alle aksler når mønsteret er over 5 mm', 'Ja, bare drivakselen må ha dekk med alpesymbolet', 'Nei, framdekkene må ha pigger om vinteren'], f: 'Fra 15. november til og med 31. mars må både drivaksler og fremre styreaksler ha alpesymbolet. M+S holder på de andre akslene.', k: BK + ' § 1-4 (3) nr. 1 a', c: 'vinterdekk av typen «3 peak mountain snowflake» på drivaksler og fremre styreaksler' },
+  { id: 'kb7', m: '1.4', q: 'Samme dag kontrollerer André en semitrailer på 39 tonn. Alle dekkene er merket M+S og har 6 mm mønster. Er dekkene lovlige?', o: ['Ja, M+S og 6 mm oppfyller kravene til tilhenger', 'Nei, tilhengeren må ha alpesymbolet på alle aksler', 'Nei, tilhengeren må ha minst 8 mm mønster', 'Ja, for det er ingen krav til dekk på tilhenger'], f: 'Tung tilhenger kan ha M+S eller alpesymbolet på alle aksler. Mønsterkravet er 5 mm, som på bilen.', k: BK + ' § 1-4 (3) nr. 2', c: 'skal ha vinterdekk av typen «Mud and snow» eller «3 peak mountain snowflake» på alle aksler' },
+  { id: 'kb8', m: '1.4', q: 'Trekkbilen har tvillinghjul på drivakselen og trekker en tung semitrailer. André bruker enkle kjettinger, ikke dobbeltkjetting. Hva må være med i januar?', o: ['1 til forhjul, 4 til drivhjul og 2 til tilhengeren', '1 til forhjul, 2 til drivhjul og 2 til tilhengeren', '2 til forhjul, 4 til drivhjul og 1 til tilhengeren', '1 til forhjul og 2 til drivhjul, ingen til tilhengeren'], f: 'Det blir sju til sammen. Med dobbeltkjetting eller enkle drivhjul er fem nok.', k: BK + ' § 1-4 (5) nr. 3 b', c: 'skal det medføres minst sju kjettinger dersom motorvognen har tvillinghjul på drivakselen' },
+  { id: 'kb9', m: '1.4', q: 'Det er 12. januar. Hele ruta er bar og tørr, og det er ikke meldt snø. Må André ha kjettinger i lastebilen?', o: ['Ja, i denne perioden skal de alltid være med', 'Nei, bare når det er snø eller is på vegen', 'Nei, ikke når bilen har dekk med alpesymbolet', 'Ja, men bare på turer over fjellet'], f: 'Fra 1. november til og med første søndag etter 2. påskedag skal kjettingene være med uansett føre.', k: BK + ' § 1-4 (5) nr. 2', c: 'i alle fall i tiden fra og med 1. november til og med første søndag etter 2. påskedag' },
+  { id: 'kb10', m: '1.4', q: 'I en kontroll i februar har André én av de tre kjettingene som skal være med. Lastebilen er på 18 tonn og har ingen tilhenger. Hvor stort kan gebyret bli?', o: ['2 400 kroner', '1 200 kroner', '3 600 kroner', '1 500 kroner'], f: 'To kjettinger mangler, og gebyret er 1 200 kroner for hver: 2 × 1 200 = 2 400 kroner. Bilen kan også få bruksforbud.', k: 'Gebyrforskriften § 9 b', c: 'Det gis ett overtredelsesgebyr for hver manglende kjetting.' },
+  { id: 'kb11', m: '1.4', q: 'Dekkene har alpesymbolet og 8 mm mønster. Likevel spinner drivhjulene i en bakke med blank is. Hva må André gjøre?', o: ['Legge på kjetting før bilen kjører videre', 'Kjøre videre, for dekkene oppfyller alle krav', 'Ta fart nedenfra og kjøre på nytt', 'Slippe ut luft av drivhjulene og kjøre videre'], f: 'Rett merking og nok mønster er ikke alltid nok. Bilen skal ha godt nok veggrep på det føret den kjører på.', k: BK + ' § 1-4 (1) nr. 1', c: 'Kjøretøy må ikke brukes uten at det er sikret tilstrekkelig veggrep i forhold til føret' },
+  { id: 'kb12', m: '2.8', q: 'Lastebilen stopper med motorfeil på en rett strekning og kan ikke flyttes. André har tatt på vesten. Hvor skal varseltrekanten stå?', o: ['Om mulig minst 150 meter fra bilen', 'Om lag 50 meter fra bilen', 'Rett bak bilen, så den lyses opp av baklysene', 'Minst 1 000 meter fra bilen'], f: 'De andre må få tid til å reagere. Trekanten skal stå så langt unna at de ser den i tide.', k: BK + ' § 1-6 nr. 2', c: 'Varseltrekanten skal plasseres i god avstand – om mulig minst 150 m – fra kjøretøyet slik at andre kjørende kan se det i tide.' }
+];
+yskKurs({ id: 'klar-bil', mal: '1.5', fag: FAG, qs: QS });
+</script>
+</body>
+</html>

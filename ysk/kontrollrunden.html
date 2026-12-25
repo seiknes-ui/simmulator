@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kontrollrunden – YSK</title>
+<meta name="description" content="Gå rundt lastebilen og finn det som må ordnes før avgang.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="kurs.css">
+<style>
+.oppdrag{background:var(--sheet);border:1px solid var(--line);border-radius:4px;padding:16px 18px}
+.oppdrag p{margin:0 0 6px} .oppdrag p:last-child{margin:0} .oppdrag b{font-size:19px}
+svg{display:block;width:100%;height:auto;margin:14px 0}
+.kj{fill:var(--sheet);stroke:var(--ink);stroke-width:2.5;stroke-linejoin:round} .rute{fill:var(--line);stroke:var(--ink);stroke-width:2}
+.hj{fill:var(--ink)} .nav{fill:var(--line)} .bakke{stroke:var(--line);stroke-width:3}
+.pkt circle{fill:var(--accent);stroke:var(--ink);stroke-width:2} .pkt text{fill:var(--badge-ink);font:700 17px var(--f-body);text-anchor:middle}
+.sj{display:grid;gap:10px;margin:0;padding:0;list-style:none}
+.sj li{background:var(--sheet);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:4px;padding:12px 14px;display:grid;gap:10px}
+@media (min-width:720px){.sj li{grid-template-columns:1fr auto;align-items:center}.sj .fasit{grid-column:1/-1}}
+.sj h3{margin:0 0 2px;font-size:16px} .sj p{margin:0}
+.valg{display:flex;gap:8px}
+.valg button{font:inherit;font-size:15px;font-weight:600;cursor:pointer;min-height:44px;padding:8px 14px;border-radius:4px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.valg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--sheet)}
+.valg button[disabled]{cursor:default}
+.valg button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sj li.r{border-left-color:var(--ok)} .sj li.f{border-left-color:var(--bad)}
+.fasit b{display:block} .r .fasit b{color:var(--ok)} .f .fasit b{color:var(--bad)} .fasit small{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="klar-bil.html">← Klar bil</a>
+    <h1>Kontroll<span>runden</span></h1>
+    <p>André har gått rundt bilen og skrevet ned det som ble funnet. Avgjør for hvert punkt om det er i orden, eller om det må ordnes før avgang. Datoen, stedet og vogntoget betyr noe.</p>
+  </header>
+  <main>
+    <div class="oppdrag" id="opp" tabindex="-1"></div>
+    <div id="tegning"></div>
+    <ol class="sj" id="liste"></ol>
+    <div id="res" aria-live="polite"></div>
+    <div class="rad"><button class="btn" id="sjekk">Sjekk svarene</button><button class="btn lys" id="ny">Ny bil</button></div>
+  </main>
+  <footer>Reglene er hentet fra <a href="https://lovdata.no/dokument/SF/forskrift/1990-01-25-92">forskrift om bruk av kjøretøy</a> kapittel 1 og <a href="https://lovdata.no/dokument/NL/lov/1965-06-18-4">vegtrafikkloven</a> § 23. Kontrollert 25. desember 2026. Øvingen viser bare noen av punktene i en daglig kontroll. Følg sjekklista for bilen du kjører. Siden sender anonyme data om svarene til læreren når det er nett, uten navn.</footer>
+</div>
+<script src="../kvalitet/kvalitet.js"></script>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), en = a => a[Math.floor(Math.random() * a.length)];
+const BK = 'Forskrift om bruk av kjøretøy';
+const MND = ['januar', 'februar', 'mars', 'april', 'mai', 'juni', 'juli', 'august', 'september', 'oktober', 'november', 'desember'];
+const mm = v => String(v).replace('.', ',') + ' mm';
+function kv(h, d) { try { if (window.Kvalitet) Kvalitet.logg('ysk', h, d); } catch (e) {} }
+
+// ---------- regler, forskrift om bruk av kjøretøy § 1-4 ----------
+const dag = (y, m, d) => Date.UTC(y, m - 1, d), DOGN = 864e5;
+function paske(y) { // 1. påskedag etter den gregorianske kalenderen
+  const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = b >> 2, e = b % 4, g = Math.floor((8 * b + 13) / 25), h = (19 * a + b - d - g + 15) % 30,
+    i = c >> 2, k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114;
+  return dag(y, Math.floor(n / 31), n % 31 + 1);
+}
+// Perioden med krav om 5 mm og kjettinger. Slutter første søndag etter 2. påskedag, altså 7 dager etter 1. påskedag.
+function vinter(t, nord) {
+  const y = new Date(t).getUTCFullYear();
+  return nord ? t >= dag(y, 10, 16) || t <= dag(y, 4, 30) : t >= dag(y, 11, 1) || t <= paske(y) + 7 * DOGN;
+}
+const vinterdekk = t => { const y = new Date(t).getUTCFullYear(); return t >= dag(y, 11, 15) || t <= dag(y, 3, 31); };
+function dekkFeil(s, d) {
+  const min = vinter(s.t, s.nord) ? 5 : 1.6, f = [];
+  if (d.mm < min) f.push(`Mønsteret er ${mm(d.mm)}. Kravet er minst ${mm(min)} på denne datoen.`);
+  if (vinterdekk(s.t) && d.styrDriv && d.merke !== '3PMSF') f.push('Drivaksler og fremre styreaksler må ha alpesymbolet fra 15. november til og med 31. mars.');
+  if (vinterdekk(s.t) && !d.styrDriv && d.merke === 'sommer') f.push('Akselen må ha M+S eller alpesymbolet fra 15. november til og med 31. mars.');
+  return { feil: f, ok: `Kravet er minst ${mm(min)}${vinterdekk(s.t) ? (d.styrDriv ? ', og dekkene må ha alpesymbolet' : ', og M+S er nok på denne akselen') : '. Vinterdekk er ikke påbudt på denne datoen, men veggrepet må alltid være godt nok'}.`, k: BK + ' § 1-4 (2) og (3)' };
+}
+function kjettingKrav(s) { return { f: 1, d: s.henger && !s.dobbel ? 4 : 2, h: s.henger ? 2 : 0 }; }
+function kjettingFeil(s) {
+  const K = kjettingKrav(s), n = s.kj, sum = K.f + K.d + K.h, navn = { f: 'forhjul', d: 'drivhjul', h: 'tilhengeren' };
+  const krav = `${sum} til sammen: ${K.f} til forhjul, ${K.d} til drivhjul${K.h ? ` og ${K.h} til tilhengeren` : ''}`;
+  if (!vinter(s.t, s.nord)) return { feil: [], ok: 'Det er utenfor perioden, og det er ikke ventet snø eller is. Da er det ikke krav om å ha med kjettinger.', k: BK + ' § 1-4 (5) nr. 2' };
+  const mang = Object.keys(K).filter(i => n[i] < K[i]).map(i => `${K[i] - n[i]} til ${navn[i]}`);
+  return { feil: mang.length ? [`Det mangler ${mang.join(' og ')}. Kravet er minst ${krav}.`] : [], ok: `Kravet er minst ${krav}.${s.dobbel ? ' Med dobbeltkjetting er to nok til drivakselen.' : ''}`, k: BK + ' § 1-4 (5) nr. 2 og 3' };
+}
+
+// ---------- lag en bil ----------
+const STEDER = [['Sauda', false], ['Haugesund', false], ['Trondheim', false], ['Hamar', false], ['Bodø', true], ['Tromsø', true], ['Alta', true]];
+const DATOER = [[1, 14], [2, 20], [3, 31], [4, 2], [4, 28], [5, 3], [6, 15], [9, 10], [10, 20], [11, 5], [11, 15], [12, 10], [1, 28], [2, 8]];
+const F = [
+  { n: 'Ruter og speil', ok: ['Alle ruter og speil er rene.'], feil: ['Halve frontruta er dekket av is. André ser bare ut på førersiden.', 'Sidespeilet på høyre side er dekket av snø.'], sommer: ['Et stort klistremerke dekker sikten gjennom høyre siderute.', 'Sidespeilet på høyre side er dekket av tørr leire.'], g: 'Føreren skal ha godt nok utsyn til alle sider.', k: BK + ' § 1-3' },
+  { n: 'Lys', ok: ['Alle lys er rene og virker.'], feil: ['Høyre bremselys virker ikke.', 'Venstre nærlys virker ikke.'], g: 'Bilen skal være i forskriftsmessig stand før kjøringen begynner. Da må de påbudte lysene virke.', k: 'Vegtrafikkloven § 23' },
+  { n: 'Bremser', ok: ['Trykket holder seg. Ingen lyd av luft og ingen varsellamper.'], feil: ['Det lekker luft ved bakhjulet, og trykket faller.', 'Varsellampa for lavt bremsetrykk slukker ikke.'], g: 'Bilen skal være i forsvarlig stand før kjøringen begynner. Da må du kunne stole på bremsene.', k: 'Vegtrafikkloven § 23' },
+  { n: 'Varselutstyr', ok: ['Varseltrekanten ligger i bilen. Refleksvesten henger ved førersetet og passer.'], feil: ['Varseltrekanten ligger i bilen. Refleksvesten ligger i en låst kasse utenpå bilen.', 'Refleksvesten henger ved førersetet og passer. Varseltrekanten mangler.'], g: 'Varseltrekant skal være med, og refleksvesten skal ligge lett tilgjengelig for føreren.', k: BK + ' § 1-6' }
+];
+function lagDekk(s, n, styrDriv, feil) {
+  const min = vinter(s.t, s.nord) ? 5 : 1.6, pab = vinterdekk(s.t);
+  const d = { n, styrDriv, mm: en(min === 5 ? [5, 5.2, 6, 7.5, 9, 11] : [1.6, 2.5, 4, 6, 9]), merke: styrDriv ? '3PMSF' : en(['M+S', '3PMSF']) };
+  if (!pab && Math.random() < .5) d.merke = min === 5 ? 'M+S' : en(['M+S', 'sommer']);
+  if (feil) { if (pab && Math.random() < .5) d.merke = styrDriv ? 'M+S' : 'sommer'; else d.mm = en(min === 5 ? [3.2, 4, 4.6, 4.9] : [1, 1.3, 1.5]); }
+  return d;
+}
+const MERKE = { '3PMSF': 'Merket M+S og alpesymbolet', 'M+S': 'Merket M+S, uten alpesymbolet', sommer: 'Ingen vintermerking' };
+function lagBil() {
+  const [sted, nord] = en(STEDER), [m, d] = en(DATOER), y = 2027, s = { sted, nord, t: dag(y, m, d), dato: `${d}. ${MND[m - 1]} ${y}`, henger: Math.random() < .6 };
+  s.dobbel = s.henger && Math.random() < .35;
+  const v = vinter(s.t, nord), navn = ['fram', 'driv', 'bak', 'kjetting', 0, 1, 2, 3], mulig = navn.filter(x => x !== 'kjetting' || v);
+  const antall = en([0, 1, 2, 2, 3]), feil = new Set();
+  while (feil.size < antall) feil.add(en(mulig));
+  const p = [];
+  const dekk = (id, n, sd) => { const x = lagDekk(s, n, sd, feil.has(id)); p.push({ id, n, t: `${mm(x.mm)} mønster på det dårligste dekket. ${MERKE[x.merke]}.`, ...dekkFeil(s, x) }); };
+  const fast = i => { const f = F[i], b = feil.has(i); p.push({ id: i, n: f.n, t: en(b ? (!v && f.sommer || f.feil) : f.ok), feil: b ? [f.g] : [], ok: f.g, k: f.k }); };
+  fast(0); fast(1); dekk('fram', 'Dekk på framakselen', true); dekk('driv', 'Dekk på drivakselen', true); dekk('bak', s.henger ? 'Dekk på semitraileren' : 'Dekk på løpeakselen bak', false); fast(2);
+  const K = kjettingKrav(s); s.kj = { ...K };
+  if (feil.has('kjetting')) { const i = en(Object.keys(K).filter(k => K[k])); s.kj[i] -= i === 'f' ? 1 : en(K[i] === 4 ? [1, 2] : [1]); }
+  else if (!v && Math.random() < .5) s.kj = { f: 0, d: 0, h: 0 };
+  const sum = s.kj.f + s.kj.d + s.kj.h, del = [[s.kj.f, 'til forhjul'], [s.kj.d, (s.dobbel ? 'dobbeltkjettinger ' : '') + 'til drivhjul'], [s.kj.h, 'til tilhengeren']].filter(x => x[0]).map(x => x.join(' '));
+  p.push({ id: 'kjetting', n: 'Kjettinger', t: sum ? `${sum} med: ${del.join(', ')}.` : 'Ingen kjettinger i bilen.', ...kjettingFeil(s) });
+  fast(3);
+  s.p = p; return s;
+}
+
+// ---------- visning ----------
+const hjul = (x, r = 25) => `<circle class="hj" cx="${x}" cy="215" r="${r}"/><circle class="nav" cx="${x}" cy="215" r="9"/>`;
+const pkt = (n, x, y) => `<g class="pkt"><circle cx="${x}" cy="${y}" r="16"/><text x="${x}" y="${y + 6}">${n}</text></g>`;
+function tegn(s) {
+  const h = s.henger, bil = `<path class="kj" d="M34 205V112q2-52 26-58h92v151z"/><path class="rute" d="M46 112q4-38 20-44h26v44z"/><rect class="kj" x="152" y="182" width="${h ? 158 : 440}" height="20"/>`;
+  const kasse = h ? `<rect class="kj" x="172" y="38" width="690" height="140"/><path class="kj" d="M172 178h690v12H172z"/>` : `<rect class="kj" x="162" y="38" width="430" height="144"/>`;
+  const hj = h ? [92, 262, 660, 716, 772] : [92, 430, 488], bak = h ? 716 : 488, driv = h ? 262 : 430, hk = h ? 862 : 592;
+  return `<svg viewBox="0 0 ${h ? 900 : 640} 262" role="img" aria-label="${h ? 'Trekkbil med semitrailer' : 'Lastebil med tre aksler'}, sett fra siden. Tallene viser punktene i lista."><path class="bakke" d="M10 241H${h ? 890 : 630}"/>${kasse}${bil}${hj.map(x => hjul(x)).join('')}${pkt(1, 72, 92)}${pkt(2, hk, 160)}${pkt(3, 92, 215)}${pkt(4, driv, 215)}${pkt(5, bak, 215)}${pkt(6, h ? 316 : 372, 192)}${pkt(7, h ? 370 : 250, 192)}${pkt(8, 128, 132)}</svg>`;
+}
+let S, valg, ferdig;
+function vis() {
+  S = lagBil(); valg = {}; ferdig = false;
+  const fore = vinter(S.t, S.nord) ? 'Det er vått og rundt null grader, og det kan bli glatt.' : 'Vegen er bar, og det er ikke ventet snø eller is.';
+  $('#opp').innerHTML = `<p><b>${S.sted}, ${S.dato}</b></p><p>${S.henger ? 'Trekkbil med tvillinghjul på drivakselen og semitrailer. Begge har tillatt totalvekt over 3 500 kg.' : 'Lastebil på 26 tonn med tre aksler: styrende framaksel, drivaksel og løpeaksel. Ingen tilhenger.'}</p><p>${fore}</p>`;
+  $('#tegning').innerHTML = tegn(S);
+  $('#liste').innerHTML = S.p.map((p, i) => `<li data-i="${i}"><div><h3>${i + 1}. ${p.n}</h3><p>${p.t}</p></div><div class="valg" role="group" aria-label="${p.n}"><button data-v="ok" aria-pressed="false">I orden</button><button data-v="feil" aria-pressed="false">Må ordnes</button></div></li>`).join('');
+  document.querySelectorAll('.valg button').forEach(b => b.onclick = () => {
+    const li = b.closest('li'); valg[li.dataset.i] = b.dataset.v; $('#res').innerHTML = '';
+    li.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  });
+  $('#res').innerHTML = ''; $('#sjekk').hidden = false;
+}
+function sjekk() {
+  const n = S.p.length, igjen = S.p.map((p, i) => i + 1).filter(i => !valg[i - 1]);
+  if (igjen.length) { $('#res').innerHTML = `<p>Du har ikke svart på punkt ${igjen.join(', ')}.</p>`; return; }
+  let r = 0; ferdig = true;
+  S.p.forEach((p, i) => {
+    const feil = p.feil.length > 0, ok = (valg[i] === 'feil') === feil, li = $(`#liste li[data-i="${i}"]`); if (ok) r++;
+    li.classList.add(ok ? 'r' : 'f'); li.querySelectorAll('button').forEach(b => b.disabled = true);
+    li.insertAdjacentHTML('beforeend', `<div class="fasit"><b>${ok ? '✓ Riktig' : '✗ Feil svar'}. Punktet ${feil ? 'må ordnes før avgang' : 'er i orden'}.</b><p>${feil ? p.feil.join(' ') : p.ok}</p><small>${p.k}</small></div>`);
+    kv(ok ? 'riktig' : 'feil', { k: 'kr-' + p.id, t: `Kontrollrunden: ${p.n}`, a: ok ? '' : p.t, m: p.id === 'fram' || p.id === 'driv' || p.id === 'bak' || p.id === 'kjetting' ? '1.4' : p.id === 3 ? '2.8' : '1.5' });
+  });
+  const f = S.p.filter(p => p.feil.length).length;
+  $('#res').innerHTML = `<p class="res" style="margin-top:20px">${r} av ${n} riktige</p><p>${f ? `${f === 1 ? 'Ett punkt' : f + ' punkter'} måtte ordnes. Bilen skal stå til det er gjort.` : 'Alt var i orden. Bilen kan kjøre.'}</p>`;
+  kv('fullfort', { k: 'kontrollrunden', a: `${r} av ${n}` }); $('#sjekk').hidden = true;
+}
+$('#sjekk').onclick = sjekk;
+$('#ny').onclick = () => { vis(); $('#opp').focus({ preventScroll: true }); $('#opp').scrollIntoView({ block: 'start' }); };
+vis();
+</script>
+</body>
+</html>
