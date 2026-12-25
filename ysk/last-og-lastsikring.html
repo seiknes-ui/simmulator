@@ -20,14 +20,14 @@
 
   <section aria-labelledby="h-tall">
     <h2 id="h-tall">Tallene du må kunne</h2>
-    <p class="intro">Kravene til sikring gjelder lastebil og tilhenger over 3 500 kg. Vektene gjelder veg med bruksklasse Bk10.</p>
+    <p class="intro">Tallene for sikring gjelder lastebil og tilhenger over 3 500 kg. For varebil er kravet forover strengere: 1,0 ganger vekta. Aksellasten gjelder veg med bruksklasse Bk10/50.</p>
     <div class="tall">
       <div><b>0,8 × vekta</b><span>må sikringen tåle forover</span></div>
       <div><b>0,5 × vekta</b><span>må den tåle til sidene og bakover</span></div>
       <div><b>20 prosent</b><span>av totalvekta minst på styrende hjul</span></div>
       <div><b>11,5 tonn</b><span>høyst på én drivaksel</span></div>
-      <div><b>15 cm</b><span>kan gods høyst stikke ut på siden uten tillatelse</span></div>
-      <div><b>1 meter</b><span>bak bilen, så må godset merkes</span></div>
+      <div><b>15 cm</b><span>kan gods høyst stikke ut på siden uten tillatelse. Plater: 0 cm</span></div>
+      <div><b>Over 1 meter</b><span>bak bilen må godset merkes</span></div>
     </div>
   </section>
 
@@ -49,7 +49,7 @@
     <div class="rad"><a class="btn" href="surringslabben.html">Åpne Surringslabben</a><a class="btn lys" href="https://seiknes-ui.github.io/aksel/aksellast-lab.html">Åpne Aksellast-lab</a></div>
   </section>
 
-  <footer>Kilder: <a href="https://lovdata.no/dokument/SF/forskrift/1990-01-25-92">forskrift om bruk av kjøretøy</a>, <a href="https://lovdata.no/dokument/SF/forskrift/2026-11-30-2637">endringene fra 1. januar 2027</a>, <a href="https://lovdata.no/dokument/SF/forskrift/2026-11-30-2619">vekt- og dimensjonsforskriften</a> og <a href="https://lovdata.no/dokument/NL/lov/1965-06-18-4">vegtrafikkloven</a>. Kontrollert 25. desember 2026, med reglene som gjelder fra 1. januar 2027. Siden erstatter ikke det obligatoriske kurset i sikring av last. Ved reell lasting gjelder regelverket, standarden EN 12195-1 og produsentens anvisninger. Siden husker resultatet på maskinen du bruker, og sender anonyme data om svarene til læreren når det er nett, uten navn.</footer>
+  <footer>Kilder: <a href="https://lovdata.no/dokument/SF/forskrift/1990-01-25-92">forskrift om bruk av kjøretøy</a>, <a href="https://lovdata.no/dokument/SF/forskrift/2026-11-30-2637">endringene fra 1. januar 2027</a>, <a href="https://lovdata.no/dokument/SF/forskrift/2026-11-30-2619">vekt- og dimensjonsforskriften</a>, <a href="https://lovdata.no/dokument/SF/forskrift/2004-10-01-1339">trafikkopplæringsforskriften</a> og <a href="https://lovdata.no/dokument/NL/lov/1965-06-18-4">vegtrafikkloven</a>. Kontrollert 25. desember 2026, med reglene som gjelder fra 1. januar 2027. Siden erstatter ikke det obligatoriske kurset i sikring av last. Ved reell lasting gjelder regelverket, standarden EN 12195-1 og produsentens anvisninger. Siden husker resultatet på maskinen du bruker, og sender anonyme data om svarene til læreren når det er nett, uten navn.</footer>
 </div>
 <script src="../kvalitet/kvalitet.js"></script>
 <script src="kurs.js"></script>
@@ -60,49 +60,52 @@ const BK = 'Forskrift om bruk av kjøretøy', VD = 'Vekt- og dimensjonsforskrift
 const FAG = [
   { t: 'Nytt fra 1. januar 2027', nytt: true, bred: true, k: BK + ' §§ 1-9 og 3-4 nr. 2 (ny) · ' + VD, p: [
     'Reglene om vekt, lengde og bredde står nå i en egen forskrift, vekt- og dimensjonsforskriften.',
-    'Kjøretøyet må ikke ha større aksellast eller totalvekt enn det er registrert for. Det gjelder også når vegen tåler mer.',
-    'Gods som stikker mer enn 15 cm ut på siden, merkes med reflekterende skilt med skrå striper i rødt og hvitt eller rødt og gult. I tillegg skal det være lykter på hver side: hvitt lys framover og rødt lys bakover.'] },
+    'Som før må kjøretøyet ikke ha større aksellast eller totalvekt enn det er registrert for, selv om vegen tåler mer. Regelen står nå i §&nbsp;1-9.',
+    'Gods som stikker mer enn 15 cm ut på siden, krever fortsatt tillatelse. Det skal merkes foran og bak med reflekterende skilt med skrå striper i rødt og hvitt eller rødt og gult.',
+    'På hver side skal det være to eller tre lykter med hvitt lys framover og to eller tre med rødt lys bakover. De skal være tent i mørke og dårlig sikt, og fra 1. januar 2028 alltid under kjøring.'] },
   { t: 'Hvem har ansvaret?', k: VTL + ' § 23 · ' + BK + ' § 3-2 a', p: [
     'Føreren skal før turen forsikre seg om at bilen er forsvarlig og forskriftsmessig lastet. Det gjelder også når andre har lastet.',
     'Ansvaret varer hele turen.',
     'Transportforetaket skal gi føreren det som trengs for å gjøre det riktig.',
-    'Ved høy transportrisiko skal det finnes en skriftlig beskrivelse av sikringen, og den skal være med i bilen. Det gjelder blant annet betongelementer, stål, kabeltromler og gods som er mer enn tre ganger så høyt som det er bredt.'] },
-  { t: 'Hvor skal lasten stå?', k: BK + ' § 3-2 · ' + VD + ' § 1-5 og tabell 2.1, 2.2 og 2.4', p: [
+    'Ved høy transportrisiko med kjøretøy over 3 500 kg skal foretaket sørge for en beskrivelse av sikringen. Den skal være klar før lasting og være med i bilen. Det gjelder blant annet betongelementer, stål, kabeltromler og gods som er mer enn tre ganger så høyt som det er bredt.'] },
+  { t: 'Hvor skal lasten stå?', k: BK + ' § 3-2 · ' + VD + ' §§ 1-5, 2-2 og 2-4 og tabell 2.1 og 2.4', p: [
     'Fordel vekta jevnt mellom høyre og venstre side, og fornuftig mellom akslene.',
     'Minst 20 prosent av den aktuelle totalvekta skal hvile på styrende hjul.',
-    'På Bk10-veg er grensen 11,5 tonn for én drivaksel og 10 tonn for andre enkeltaksler. En bil med to aksler kan veie høyst 19 tonn, eller 20 tonn når den er utslippsfri.',
+    'På veg med Bk10/50 er grensen 11,5 tonn for én drivaksel og 10 tonn for andre enkeltaksler. En lastebil med to aksler kan veie høyst 19 tonn, eller inntil 20 tonn når den er et nullutslippskjøretøy.',
+    'På andre veger kan grensene være lavere. På Bk10/42 er det for eksempel 8 tonn per aksel. Sjekk veglista, og følg skilt om vekt.',
     'Hver grense gjelder for seg. Totalvekta kan være lovlig selv om en aksel er overlastet.',
     'Lasten må ikke stenge for utsikten eller dekke lys og kjennemerker.'] },
   { t: 'Hvor mye må sikringen tåle?', k: BK + ' § 3-3 nr. 2 og 3', p: [
     'Lastebil og tilhenger over 3 500 kg: 0,8 ganger vekta forover, og 0,5 ganger vekta til sidene og bakover.',
-    'Varebil og lett tilhenger: 1,0 ganger vekta forover, og 0,5 til sidene og bakover.',
+    'Varebil og tilhenger inntil 3 500 kg: 1,0 ganger vekta forover, og 0,5 til sidene og bakover.',
     'Lasten skal heller ikke kunne helle eller velte. Høyt og smalt gods kan velte selv om det ikke sklir.'] },
   { t: 'Hvordan sikrer vi?', k: BK + ' §§ 3-2 nr. 3 og 3-3 nr. 4 til 6 · Trafikkopplæringsforskriften § 27-2', p: [
-    'Metodene er låsing, blokkering, direkte surring og overfallssurring. De kan kombineres.',
+    'De vanlige metodene er låsing, blokkering, direkte surring og overfallssurring. De kan kombineres.',
     'Friksjonen mellom lasten og planet hjelper til. Prøv i Surringslabben hvor mye en antisklimatte sparer.',
     'Det svakeste leddet bestemmer. Ikke belast surringspunkter, vegger eller stolper mer enn de er laget for.',
-    'Løse ender skal ikke kunne skade andre. Kjetting, tau og presenning skal også være sikret, selv når bilen er tom for gods.',
+    'På åpent plan skal surringen ligge innenfor lemmene når det er mulig. Går det ikke, skal løse ender festes så de ikke kan skade andre. Kjetting, tau og presenning skal også være sikret.',
     'Sjekk at stropper og strammere er i forsvarlig stand før du bruker dem.'] },
-  { t: 'Gods som stikker ut', bred: true, k: BK + ' § 3-4 nr. 1 til 3', p: [
-    'På siden: høyst 15 cm utenfor kjøretøyet uten tillatelse fra Statens vegvesen, når bredden med gods er inntil 2,55 meter. Båt har egne regler.',
+  { t: 'Gods som stikker ut', bred: true, k: BK + ' §§ 3-3 nr. 7 og 3-4 nr. 1 til 3 · ' + VD + ' § 1-3', p: [
+    'På siden: høyst 15 cm utenfor kjøretøyet uten tillatelse fra Statens vegvesen, når bredden med gods er inntil 2,55 meter. Plater skal ikke stikke utenfor i det hele tatt. Båt har egne regler.',
     'Foran: mer enn 1 meter krever også tillatelse. Alt som stikker ut foran, skal merkes.',
     'Bak: mer enn 1 meter skal merkes ytterst med rødt og hvitt som synes fra alle sider.',
-    'I mørke eller dårlig sikt skal gods som stikker mer enn 1 meter ut bak, også ha en lykt med rødt lys bakover og til sidene.'] }
+    'I mørke eller dårlig sikt skal gods som stikker mer enn 1 meter ut bak, også ha en lykt med rødt lys bakover og til sidene.',
+    'Godset regnes med i lengden og bredden på bilen. Merking gjør ikke en for lang eller for bred transport lovlig.'] }
 ];
 // Spørsmål: det første alternativet er riktig og stokkes ved visning. c = ordrett sitat fra kilden, m = mål.
 const QS = [
   { id: 'ls1', m: 'G4.4', q: 'Nikolas laster en maskin på 8 tonn på en tung lastebil. Hvor stor kraft må sikringen minst tåle forover?', o: ['Tyngden av 6,4 tonn', 'Tyngden av 4 tonn', 'Tyngden av 8 tonn', 'Tyngden av 5,2 tonn'], f: '0,8 × 8 tonn = 6,4 tonn. Til sidene og bakover er kravet 0,5 × 8 = 4 tonn.', k: BK + ' § 3-3 nr. 2', c: 'I kjøreretningen: 0,8 ganger godsets vekt' },
   { id: 'ls2', m: 'G4.4', q: 'Nikolas kjører en palle på 600 kg i en varebil med tillatt totalvekt 3 500 kg. Hvor stor kraft må sikringen minst tåle forover?', o: ['Tyngden av 600 kg', 'Tyngden av 480 kg', 'Tyngden av 300 kg', 'Tyngden av 900 kg'], f: 'For varebil er kravet forover 1,0 ganger vekta. Det er strengere enn for lastebil, der kravet er 0,8.', k: BK + ' § 3-3 nr. 3', c: 'I kjøreretningen: 1,0 ganger godsets vekt' },
-  { id: 'ls3', m: 'G4.4', q: 'En palle på 1 000 kg står på planet i en tung lastebil. Friksjonen holder igjen 0,3 ganger vekta. Hvor mye må resten av sikringen minst holde igjen forover?', o: ['Tyngden av 500 kg', 'Tyngden av 800 kg', 'Tyngden av 300 kg', 'Tyngden av 200 kg'], f: 'Kravet forover er 0,8 × 1 000 = 800 kg. Friksjonen tar 0,3 × 1 000 = 300 kg. Da gjenstår 500 kg. Dette er kraften som gjenstår før sikkerhetsfaktorer legges på.', k: BK + ' § 3-3 nr. 2', c: 'I kjøreretningen: 0,8 ganger godsets vekt' },
-  { id: 'ls4', m: 'G4.4', q: 'En kasse er 2,2 meter høy og 0,9 meter bred. Sigbjørn har regnet ut at den ikke kan skli. Er kassen da godt nok sikret?', o: ['Nei, sikringen må også hindre at kassen velter', 'Ja, når den ikke kan skli, er kravet oppfylt', 'Nei, så høye kasser må alltid ligge under kjøring', 'Ja, så lenge kassen veier under ett tonn'], f: 'Sklie og velte er to forskjellige ting. En høy og smal kasse kan velte i en sving selv om den står fast mot planet.', k: BK + ' § 3-3 nr. 2', c: 'Sikringen skal også hindre at lasten kan helle eller velte.' },
+  { id: 'ls3', m: 'G4.4', q: 'En palle på 1 000 kg står på planet i en tung lastebil. Friksjonen holder igjen 0,3 ganger vekta. Hvor mye må resten av sikringen minst holde igjen forover?', o: ['Tyngden av 500 kg', 'Tyngden av 800 kg', 'Tyngden av 300 kg', 'Tyngden av 200 kg'], f: 'Kravet forover er 0,8 × 1 000 = 800 kg. Friksjonen tar 0,3 × 1 000 = 300 kg. Da gjenstår 500 kg. I en virkelig beregning etter EN 12195-1 kommer sikkerhetsfaktorer i tillegg.', k: BK + ' § 3-3 nr. 2', c: 'I kjøreretningen: 0,8 ganger godsets vekt' },
+  { id: 'ls4', m: 'G4.4', q: 'En kasse er 2,2 meter høy og 0,9 meter bred. Sigbjørn har regnet ut at den ikke kan skli. Er kassen da godt nok sikret?', o: ['Nei, sikringen må også hindre at kassen velter', 'Ja, når den ikke kan skli, er kravet oppfylt', 'Nei, så høye kasser må alltid ligge under kjøring', 'Ja, så lenge kassen veier under ett tonn'], f: 'Sklie og velte er to forskjellige ting. En høy og smal kasse kan velte i en sving selv om den står fast mot planet.', k: BK + ' § 3-3 nr. 2 og 3', c: 'Sikringen skal også hindre at lasten kan helle eller velte.' },
   { id: 'ls5', m: 'G4.4', q: 'Nikolas fester en stropp som tåler 2 500 daN, i et surringspunkt som er merket 2 000 daN. Hvor stor kraft kan han høyst regne med?', o: ['2 000 daN, for surringspunktet er svakest', '2 500 daN, for stroppen bestemmer', '2 250 daN, midt mellom de to tallene', '4 500 daN, for de to tallene legges sammen'], f: 'Surringspunktet må ikke belastes med mer enn det er laget for. Det svakeste leddet bestemmer.', k: BK + ' § 3-3 nr. 5', c: 'Kjøretøykomponenter som benyttes til lastsikring skal ikke belastes med større krefter enn de er beregnet/dokumentert/konstruert for.' },
   { id: 'ls6', m: 'G4.4', q: 'Nikolas skal frakte én av disse kassene på en tung lastebil. For hvilken kasse gjør formen at en beskrivelse av sikringen må være med i bilen?', o: ['2,6 meter høy og 0,8 meter bred', '2,4 meter høy og 0,8 meter bred', '2,5 meter høy og 1,0 meter bred', '2,0 meter høy og 1,2 meter bred'], f: '2,6 : 0,8 = 3,25, altså over 3. Kassen på 2,4 × 0,8 meter havner på nøyaktig 3, og grensen er «over 3». Andre slags last kan kreve dokumentasjon uansett form, for eksempel betongelementer.', k: BK + ' § 3-2 a', c: 'transport av gods med høyde-/breddeforhold over 3' },
   { id: 'ls7', m: 'G4.3', q: 'Lageret har lastet og surret hengeren før Nikolas kommer. Papirene er i orden, og kunden har det travelt. Hva må Nikolas gjøre før han kjører?', o: ['Kontrollere selv at lasten er forsvarlig plassert og sikret', 'Få lageret til å skrive under på at de har ansvaret', 'Kjøre, for den som laster, har ansvaret for sikringen', 'Kjøre til første rasteplass og kontrollere lasten der'], f: 'Føreren skal forsikre seg om at bilen er forsvarlig lastet før kjøringen begynner. En underskrift fra lageret fritar ikke for det.', k: VTL + ' § 23', c: 'Før kjøringen begynner, skal føreren forvisse seg om at kjøretøyet er i forsvarlig og forskriftsmessig stand og at det er forsvarlig og forskriftsmessig lastet.' },
-  { id: 'ls8', m: 'G4.3', q: 'En lastebil uten henger veier 20 tonn med last. Bare forhjulene styrer. Hvor mye må minst hvile på forhjulene?', o: ['4 tonn', '2 tonn', '5 tonn', '10 tonn'], f: '20 prosent av 20 tonn er 4 tonn. Med for lite vekt foran blir bilen vanskelig å styre.', k: BK + ' § 3-2 nr. 2', c: 'Minst 20 % av kjøretøyets aktuelle totalvekt skal hvile på styrende hjul.' },
-  { id: 'ls9', m: 'G4.3', q: 'En lastebil med to aksler veier 18 tonn på Bk10-veg. Grensen for totalvekt er 19 tonn. Vekta viser 12,1 tonn på drivakselen, der grensen er 11,5. Forakselen har god margin. Hva må Nikolas gjøre?', o: ['Flytte last framover til drivakselen er under grensen', 'Kjøre, for totalvekta er under 19 tonn', 'Flytte last bakover til forakselen er lettere', 'Kjøre med lavere fart enn fartsgrensen'], f: 'Hver grense gjelder for seg. Drivakselen har 0,6 tonn for mye selv om totalvekta er lovlig. Flytter han last bakover, blir det verre.', k: VD + ' § 1-5 og tabell 2.1', c: 'Tillatt last fra hver aksel og last fra akselkombinasjoner skal overholdes innad i kjøretøyet.' },
-  { id: 'ls10', m: 'G4.3', q: 'Vegen tåler 11,5 tonn på drivakselen. Lastebilen til Nikolas er registrert for 10,5 tonn på den samme akselen. Hvor mye kan han høyst ha på den?', o: ['10,5 tonn', '11,5 tonn', '11,0 tonn', '12,0 tonn'], f: 'Både vegen og kjøretøyet setter en grense, og den laveste gjelder. Registrert aksellast står i vognkortet.', k: BK + ' § 1-9 (gjelder fra 1. januar 2027)', c: 'Kjøretøy må ikke brukes eller tillates brukt med større aksellast, last fra akselkombinasjon, totalvekt eller last på tilhengerfeste enn det er registrert for.' },
+  { id: 'ls8', m: 'G4.3', q: 'En lastebil uten henger veier 20 tonn med last. Bare forhjulene styrer. Hvor mye må minst hvile på forhjulene?', o: ['4 tonn', '2 tonn', '5 tonn', '10 tonn'], f: '20 prosent av 20 tonn er 4 tonn. Kravet gjelder den vekta bilen har akkurat nå, ikke den høyeste den er godkjent for.', k: BK + ' § 3-2 nr. 2', c: 'Minst 20 % av kjøretøyets aktuelle totalvekt skal hvile på styrende hjul.' },
+  { id: 'ls9', m: 'G4.3', q: 'En lastebil med to aksler veier 18 tonn på en veg med Bk10/50. Grensen for totalvekt er 19 tonn. Vekta viser 12,1 tonn på drivakselen, der grensen er 11,5. Forakselen har god margin. Hva må Nikolas gjøre?', o: ['Flytte last framover til drivakselen er under grensen', 'Kjøre, for totalvekta er under 19 tonn', 'Flytte last bakover til forakselen er lettere', 'Kjøre med lavere fart enn fartsgrensen'], f: 'Hver grense gjelder for seg. Drivakselen har 0,6 tonn for mye selv om totalvekta er lovlig. Flytter han last bakover, blir det verre.', k: VD + ' § 1-5 og tabell 2.1', c: 'Tillatt last fra hver aksel og last fra akselkombinasjoner skal overholdes innad i kjøretøyet.' },
+  { id: 'ls10', m: 'G4.3', q: 'På vegen er grensen 11,5 tonn på drivakselen. Lastebilen til Nikolas er registrert for 10,5 tonn på den samme akselen. Hvor mye kan han høyst ha på den?', o: ['10,5 tonn', '11,5 tonn', '11,0 tonn', '12,0 tonn'], f: 'Både vegen og kjøretøyet setter en grense, og den laveste gjelder.', k: BK + ' § 1-9 (gjelder fra 1. januar 2027)', c: 'Kjøretøy må ikke brukes eller tillates brukt med større aksellast, last fra akselkombinasjon, totalvekt eller last på tilhengerfeste enn det er registrert for.' },
   { id: 'ls11', m: 'G4.5', q: 'Nikolas kjører hjem i mørket. Noen rør stikker 1,4 meter ut bak bilen. Hvordan skal de være merket?', o: ['Med rød og hvit merking ytterst og en lykt med rødt lys', 'Med en lykt med rødt lys, og ingen annen merking', 'Med rød og hvit merking ytterst, og ingen lykt', 'De trenger ikke merking før de stikker 2 meter ut'], f: 'Gods som stikker mer enn 1 meter ut bak, skal alltid merkes. I mørke eller dårlig sikt kommer den røde lykten i tillegg.', k: BK + ' § 3-4 nr. 3', c: 'I mørke eller usiktbart vær skal gods som stikker ut mer enn 1,00 meter bak kjøretøyet også merkes med lykt som gir rødt lys bakover og til sidene.' },
-  { id: 'ls12', m: 'G4.5', q: 'Lasteplanet er 2,20 meter bredt. En maskindel stikker 20 cm utenfor den ene siden, så bredden blir 2,40 meter. Nikolas har ingen tillatelse. Kan han kjøre?', o: ['Nei, over 15 cm på siden krever tillatelse fra Statens vegvesen', 'Ja, for bredden er under 2,55 meter', 'Ja, når maskindelen er merket med skilt og lykter', 'Nei, gods kan aldri stikke utenfor siden av bilen'], f: 'Bilen er smal nok, men godset stikker for langt ut. Han kan snu eller flytte maskindelen, eller søke om tillatelse. Merking alene er ikke nok.', k: BK + ' § 3-4 nr. 1', c: 'må godset ikke strekke seg mer enn 15 cm utenfor kjøretøyets sider uten tillatelse fra Statens vegvesen' }
+  { id: 'ls12', m: 'G4.5', q: 'Lastebilen er 2,20 meter bred. En maskindel stikker 20 cm utenfor den ene siden av bilen, så bredden med gods blir 2,40 meter. Nikolas har ingen tillatelse. Kan han kjøre?', o: ['Nei, over 15 cm på siden krever tillatelse fra Statens vegvesen', 'Ja, for bredden er under 2,55 meter', 'Ja, når maskindelen er merket med skilt og lykter', 'Nei, gods kan aldri stikke utenfor siden av bilen'], f: 'Bilen er smal nok, men godset stikker for langt ut. Han kan snu eller flytte maskindelen, eller søke om tillatelse. Merking alene er ikke nok.', k: BK + ' § 3-4 nr. 1', c: 'må godset ikke strekke seg mer enn 15 cm utenfor kjøretøyets sider uten tillatelse fra Statens vegvesen' }
 ];
 yskKurs({ id: 'lastsikring', mal: 'G4', fag: FAG, qs: QS });
 </script>
